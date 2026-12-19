@@ -1,0 +1,10 @@
+{
+  "name": "Sirac İbadet Sayacı",
+  "short_name": "Sirac Sayaç",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6fbfd",
+  "theme_color": "#68c3de",
+  "lang": "tr",
+  "icons": [{ "src": "https://sirackoleji.com/wp-content/uploads/2025/12/favicon.png", "sizes": "any", "type": "image/png" }]
+}

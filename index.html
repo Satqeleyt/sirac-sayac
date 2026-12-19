@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sirac İbadet Sayacı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#68c3de">
+<meta name="description" content="Sirac Koleji sınıfları için ortak ibadet sayacı">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sirac Sayaç">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="https://sirackoleji.com/wp-content/uploads/2025/12/favicon.png">
+<link rel="apple-touch-icon" href="https://sirackoleji.com/wp-content/uploads/2025/12/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12324a;--sky:#68c3de;--sky-d:#1f7a97;--tint:#eaf6fa;--bg:#f6fbfd;--line:#d3e8ef;--gold:#f0b429;--bad:#b3261e;
+--head:"Fredoka","Trebuchet MS",sans-serif;--body:"Nunito Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);
+padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+header{background:#fff;border-bottom:3px solid var(--sky);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+header img{height:38px;width:auto}
+header h1{font:600 1.15rem var(--head);margin:0;flex:1;min-width:140px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,.btn{font:600 .95rem var(--body);border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px}
+button:hover{background:var(--tint)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--ink);color:#fff}
+button.pri:hover{background:#0b2133}
+button.on{background:var(--sky);border-color:var(--ink)}
+button.danger{border-color:var(--bad);color:var(--bad)}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h2{font:600 1.5rem var(--head);margin:0 0 4px}
+h3{font:600 1.15rem var(--head);margin:24px 0 8px}
+p.sub{margin:0 0 16px;color:#46657a}
+.hero{background:var(--ink);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:18px}
+.hero small{display:block;opacity:.8}
+.hero .num{font:600 clamp(2.8rem,12vw,4.6rem)/1.05 var(--head);color:var(--sky)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:8px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font:600 1.4rem var(--head)}
+.tile span{font-size:.85rem;color:#46657a}
+.bar{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;margin:8px 0}
+.bar .track{background:var(--tint);border-radius:8px;height:18px;overflow:hidden}
+.bar .fill{background:var(--sky);height:100%;border-radius:8px;min-width:4px}
+.bar b{font-family:var(--head);min-width:3ch;text-align:right}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+textarea{min-height:110px;resize:vertical}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.row .ct{font:600 1.4rem var(--head);min-width:3ch;text-align:center}
+.row button{min-width:48px;padding:8px 10px}
+.row .x{border:none;color:#7b93a3;min-width:44px;font-size:1.2rem}
+.msg{padding:10px 12px;border-radius:10px;background:var(--tint);margin:10px 0}
+.msg.err{background:#fde8e6;color:var(--bad)}
+.empty{color:#46657a;padding:12px 0}
+.top{display:flex;gap:12px;flex-wrap:wrap}
+.top .tile{flex:1;min-width:140px}
+@media (prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+  <img src="https://sirackoleji.com/wp-content/uploads/2025/11/dark-logo.png" alt="Sirac Koleji">
+  <h1>İbadet sayacı</h1>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* 1) Firebase konsolundan aldığınız ayarları buraya yapıştırın (KURULUM.md, 3. adım). */
+const firebaseConfig = {
+  apiKey: "AIzaSyA0KI4SbeXO2EGUU9MsaKd-hngoLWstT9k",
+  authDomain: "sirac-sayac.firebaseapp.com",
+  databaseURL: "https://sirac-sayac-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "sirac-sayac",
+  storageBucket: "sirac-sayac.firebasestorage.app",
+  messagingSenderId: "275606341596",
+  appId: "1:275606341596:web:e0f42d3be0e6231a1db119",
+  measurementId: "G-6FJVLKY14L"
+};
+
+/* 2) İbadet türleri: istediğinizi ekleyip çıkarabilirsiniz. id değişmemeli, label serbest. */
+const TYPES = [
+  {id:"kuran",   label:"Kur’an (sayfa)"},
+  {id:"salavat", label:"Salavat"},
+  {id:"istigfar",label:"İstiğfar"},
+  {id:"tesbih",  label:"Tesbihat"},
+  {id:"namaz",   label:"Namaz (vakit)"}
+];
+const LEVELS = {ilkokul:"İlkokul", ortaokul:"Ortaokul"};
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(props||{})){
+    if (k==="class") e.className=v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2),v);
+    else if (v!==false && v!=null) e.setAttribute(k,v);
+  }
+  for (const c of kids.flat()){ if(c==null||c===false) continue; e.append(c.nodeType?c:document.createTextNode(c)); }
+  return e;
+}
+const fmt = n => (n||0).toLocaleString("tr-TR");
+const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const natural = (a,b) => a.localeCompare(b,"tr",{numeric:true});
+
+const configured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+let auth, db;
+if (configured){ firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.database(); }
+
+let user=null, isAdmin=false, profile=null, profOff=null, ready=!configured, offs=[];
+function listen(ref, cb){ ref.on("value", cb); offs.push(()=>ref.off("value", cb)); }
+function clearListeners(){ offs.forEach(f=>f()); offs=[]; }
+
+/* ---------- Gezinme ---------- */
+function renderNav(){
+  const nav = $("#nav");
+  nav.replaceChildren(
+    h("button",{onclick:()=>location.hash="#/pano"},"Okul panosu"),
+    user ? h("button",{onclick:()=>location.hash="#/panel"}, isAdmin?"Yönetim":"Sınıfım") : h("button",{class:"pri",onclick:()=>location.hash="#/giris"},"Öğretmen girişi"),
+    user ? h("button",{onclick:()=>auth.signOut().then(()=>location.hash="#/pano")},"Çıkış") : null
+  );
+}
+function route(){
+  clearListeners();
+  if(!configured) return app.replaceChildren(setupView());
+  const r = (location.hash.replace("#/","")||"pano");
+  if(!ready) return app.replaceChildren(h("p",{class:"empty"},"Yükleniyor…"));
+  if(r==="giris" && !user) return app.replaceChildren(loginView());
+  if(r==="panel" || r==="giris"){
+    if(!user) return app.replaceChildren(loginView());
+    if(isAdmin) return app.replaceChildren(adminView());
+    if(profile) return app.replaceChildren(teacherView());
+    return app.replaceChildren(pendingView());
+  }
+  app.replaceChildren(boardView());
+}
+addEventListener("hashchange", route);
+
+if (configured){
+  auth.onAuthStateChanged(async u=>{
+    if(profOff){profOff();profOff=null;}
+    user=u; isAdmin=false; profile=null;
+    if(u){
+      try{ isAdmin = (await db.ref("admins/"+u.uid).once("value")).val()===true; }catch(e){}
+      if(!isAdmin){
+        const r=db.ref("teachers/"+u.uid);
+        const cb=s=>{profile=s.val(); if(location.hash==="#/panel") route();};
+        r.on("value",cb); profOff=()=>r.off("value",cb);
+        profile=(await r.once("value")).val();
+        if(!profile) db.ref("pending/"+u.uid).set({email:u.email,ts:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+      }
+      if(location.hash==="#/giris") location.hash="#/panel";
+    }
+    ready=true; renderNav(); route();
+  });
+}
+renderNav(); route();
+
+/* ---------- Kurulum uyarısı ---------- */
+function setupView(){
+  return h("div",{class:"card"},
+    h("h2",null,"Kurulum bekleniyor"),
+    h("p",null,"Bu sayfa çalışmak için bir Firebase projesine bağlanmalı. index.html içindeki firebaseConfig alanını doldurun; adımlar KURULUM.md dosyasında.")
+  );
+}
+
+/* ---------- Herkese açık pano ---------- */
+function boardView(){
+  const box = h("div",null,h("p",{class:"empty"},"Yükleniyor…"));
+  if(configured) listen(db.ref("board"), s=>{
+    const b=s.val()||{}, ids=Object.keys(b);
+    const byType={}; let total=0;
+    ids.forEach(id=>{ total+=b[id].total||0; for(const [t,n] of Object.entries(b[id].byType||{})) byType[t]=(byType[t]||0)+n; });
+    const max=Math.max(1,...ids.map(id=>b[id].total||0));
+    const groups=Object.entries(LEVELS).map(([lv,title])=>{
+      const cls=ids.filter(id=>b[id].level===lv).sort((x,y)=>natural(b[x].name,b[y].name));
+      if(!cls.length) return null;
+      return h("section",null,h("h3",null,title),
+        cls.map(id=>h("div",{class:"bar"},
+          h("span",null,b[id].name),
+          h("div",{class:"track"},h("div",{class:"fill",style:`width:${Math.round((b[id].total||0)/max*100)}%`})),
+          h("b",null,fmt(b[id].total)))));
+    });
+    box.replaceChildren(
+      h("div",{class:"hero"},h("small",null,"Sirac Koleji olarak birlikte"),h("div",{class:"num"},fmt(total)),h("small",null,"ibadet sayısına ulaştık")),
+      h("div",{class:"tiles"},TYPES.map(t=>h("div",{class:"tile"},h("b",null,fmt(byType[t.id])),h("span",null,t.label)))),
+      ids.length? groups : h("p",{class:"empty"},"Henüz sınıf eklenmedi.")
+    );
+  });
+  return h("div",null,h("h2",null,"Okul panosu"),h("p",{class:"sub"},"Sınıfların toplam katkısı. Öğrenci adları burada görünmez."),box);
+}
+
+/* ---------- Giriş ---------- */
+function loginView(){
+  const msg=h("div");
+  const email=h("input",{type:"email",autocomplete:"username",required:true});
+  const pass=h("input",{type:"password",autocomplete:"current-password",required:true});
+  const err=e=>({"auth/invalid-credential":"E-posta veya şifre hatalı.","auth/invalid-email":"E-posta adresi geçersiz.","auth/too-many-requests":"Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.","auth/network-request-failed":"İnternet bağlantısı yok."}[e.code]||"Giriş yapılamadı. Bilgileri kontrol edin.");
+  return h("form",{class:"card",onsubmit:e=>{e.preventDefault();
+      auth.signInWithEmailAndPassword(email.value.trim(),pass.value).catch(x=>msg.replaceChildren(h("div",{class:"msg err"},err(x))));}},
+    h("h2",null,"Öğretmen girişi"),
+    h("p",{class:"sub"},"Okul yönetiminin size verdiği e-posta ve şifreyle girin."),
+    h("label",null,"E-posta"),email,h("label",null,"Şifre"),pass,msg,
+    h("div",{class:"top",style:"margin-top:14px"},
+      h("button",{class:"pri",type:"submit"},"Giriş yap"),
+      h("button",{type:"button",onclick:()=>{ if(!email.value) return msg.replaceChildren(h("div",{class:"msg err"},"Önce e-posta adresinizi yazın."));
+        auth.sendPasswordResetEmail(email.value.trim()).then(()=>msg.replaceChildren(h("div",{class:"msg"},"Şifre yenileme bağlantısı e-postanıza gönderildi."))).catch(()=>msg.replaceChildren(h("div",{class:"msg err"},"Bağlantı gönderilemedi.")));}},"Şifremi unuttum")));
+}
+
+function pendingView(){
+  return h("div",{class:"card"},h("h2",null,"Hesabınız onay bekliyor"),
+    h("p",null,"Giriş yaptınız. Okul yönetimi hesabınızı bir sınıfa bağladığında bu sayfa kendiliğinden açılır."),
+    h("p",{class:"sub"},user.email));
+}
+
+/* ---------- Öğretmen paneli ---------- */
+async function change(cid,sid,t,n){
+  const res = await db.ref(`classes/${cid}/students/${sid}/c/${t}`).transaction(v=>{const x=(v||0)+n; return x<0?undefined:x;});
+  if(res.committed){
+    const b=db.ref("board/"+cid), up=v=>Math.max(0,(v||0)+n);
+    b.child("total").transaction(up); b.child("byType/"+t).transaction(up);
+  }
+}
+function teacherView(){
+  const cid=profile.classId; let type=TYPES[0].id, data={};
+  const chips=h("div",{class:"chips"}), tiles=h("div",{class:"top"}), list=h("div"), notice=h("div");
+  const drawChips=()=>chips.replaceChildren(...TYPES.map(t=>h("button",{class:t.id===type?"on":"",onclick:()=>{type=t.id;drawChips();draw();}},t.label)));
+  const names=h("textarea",{placeholder:"Her satıra bir öğrenci\nAyşe K.\nMehmet Y."});
+  function draw(){
+    const st=data.students||{}, ids=Object.keys(st).sort((a,b)=>natural(st[a].name,st[b].name));
+    const sel=ids.reduce((a,id)=>a+((st[id].c||{})[type]||0),0), all=ids.reduce((a,id)=>a+sum(st[id].c),0);
+    tiles.replaceChildren(
+      h("div",{class:"tile"},h("b",null,fmt(sel)),h("span",null,TYPES.find(t=>t.id===type).label+" – sınıf")),
+      h("div",{class:"tile"},h("b",null,fmt(all)),h("span",null,"Tüm ibadetler – sınıf")),
+      h("div",{class:"tile"},h("b",null,fmt(ids.length)),h("span",null,"Öğrenci")));
+    list.replaceChildren(...(ids.length? ids.map(id=>{
+      const s=st[id], n=(s.c||{})[type]||0;
+      return h("div",{class:"row"},
+        h("span",{class:"nm"},s.name),
+        h("button",{"aria-label":s.name+" için bir azalt",onclick:()=>change(cid,id,type,-1)},"−1"),
+        h("span",{class:"ct","aria-live":"polite"},fmt(n)),
+        h("button",{class:"pri","aria-label":s.name+" için bir ekle",onclick:()=>change(cid,id,type,1)},"+1"),
+        h("button",{"aria-label":s.name+" için beş ekle",onclick:()=>change(cid,id,type,5)},"+5"),
+        h("button",{class:"x","aria-label":s.name+" öğrencisini sil",onclick:()=>removeStudent(id,s)},"×"));
+    }) : [h("p",{class:"empty"},"Henüz öğrenci yok. Aşağıdan öğrenci adlarını ekleyin.")]));
+  }
+  function removeStudent(id,s){
+    if(!confirm(s.name+" silinsin mi? Bu öğrencinin sayıları sınıf toplamından da düşülür.")) return;
+    const b=db.ref("board/"+cid);
+    for(const [t,n] of Object.entries(s.c||{})){ const dn=v=>Math.max(0,(v||0)-n); b.child("total").transaction(dn); b.child("byType/"+t).transaction(dn); }
+    db.ref(`classes/${cid}/students/${id}`).remove();
+  }
+  function addStudents(){
+    const lines=names.value.split("\n").map(x=>x.trim()).filter(Boolean);
+    if(!lines.length) return;
+    const up={}; lines.forEach(n=>{ up[`classes/${cid}/students/${db.ref().push().key}`]={name:n.slice(0,40)}; });
+    db.ref().update(up).then(()=>{names.value="";notice.replaceChildren(h("div",{class:"msg"},lines.length+" öğrenci eklendi."));})
+      .catch(()=>notice.replaceChildren(h("div",{class:"msg err"},"Eklenemedi. İnternet bağlantısını kontrol edin.")));
+  }
+  listen(db.ref("classes/"+cid), s=>{ data=s.val()||{}; draw(); });
+  drawChips();
+  return h("div",null,
+    h("h2",null,profile.name+" sınıfı"),
+    h("p",{class:"sub"},LEVELS[profile.level]+" · Öğrencinin yaptığı ibadet sayısını ilgili düğmelerle girin."),
+    chips,tiles,h("div",{class:"card"},list),
+    h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğrenci ekle"),
+      h("p",{class:"sub"},"Gizlilik için ad ve soyadın ilk harfi yeterlidir (ör. Ayşe K.)."),
+      names,h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addStudents},"Öğrencileri ekle")),notice));
+}
+
+/* ---------- Yönetim paneli ---------- */
+function adminView(){
+  const pend=h("div"), cls=h("div"); let P={},T={},B={};
+  function draw(){
+    const pids=Object.keys(P);
+    pend.replaceChildren(...(pids.length? pids.map(uid=>{
+      const nm=h("input",{placeholder:"Sınıf adı, ör. 3-A",maxlength:12,"aria-label":"Sınıf adı"});
+      const lv=h("select",{"aria-label":"Kademe"},h("option",{value:"ilkokul"},"İlkokul"),h("option",{value:"ortaokul"},"Ortaokul"));
+      return h("div",{class:"card"},h("b",null,P[uid].email||uid),h("label",null,"Sınıf"),nm,h("label",null,"Kademe"),lv,
+        h("div",{style:"margin-top:12px"},h("button",{class:"pri",onclick:()=>{
+          const name=nm.value.trim(); if(!name) return nm.focus();
+          const cid="c"+Date.now().toString(36);
+          db.ref().update({["teachers/"+uid]:{classId:cid,name,level:lv.value,email:P[uid].email||""},["board/"+cid]:{name,level:lv.value,total:0},["pending/"+uid]:null});
+        }},"Onayla ve sınıfı oluştur"),h("button",{class:"danger",style:"margin-left:8px",onclick:()=>db.ref("pending/"+uid).remove()},"Reddet")));
+    }) : [h("p",{class:"empty"},"Onay bekleyen öğretmen yok.")]));
+    const cids=Object.keys(B).sort((a,b)=>natural(B[a].name,B[b].name));
+    cls.replaceChildren(...(cids.length? cids.map(cid=>{
+      const uid=Object.keys(T).find(u=>T[u].classId===cid);
+      return h("div",{class:"row"},h("span",{class:"nm"},B[cid].name+" · "+LEVELS[B[cid].level]+(uid?" · "+(T[uid].email||""):"")),
+        h("b",null,fmt(B[cid].total)),
+        h("button",{class:"danger",onclick:()=>{ if(!confirm(B[cid].name+" sınıfı ve tüm öğrenci kayıtları silinsin mi? Bu işlem geri alınamaz.")) return;
+          db.ref().update({["classes/"+cid]:null,["board/"+cid]:null,...(uid?{["teachers/"+uid]:null}:{})}); }},"Sil"));
+    }) : [h("p",{class:"empty"},"Henüz sınıf yok.")]));
+  }
+  listen(db.ref("pending"),s=>{P=s.val()||{};draw();});
+  listen(db.ref("teachers"),s=>{T=s.val()||{};draw();});
+  listen(db.ref("board"),s=>{B=s.val()||{};draw();});
+  return h("div",null,h("h2",null,"Yönetim"),h("p",{class:"sub"},"Yeni öğretmenler ilk girişte burada görünür."),
+    h("h3",null,"Onay bekleyenler"),pend,h("h3",null,"Sınıflar"),h("div",{class:"card"},cls));
+}
+</script>
+</body>
+</html>
