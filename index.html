@@ -5,7 +5,7 @@
 <title>Sirac İbadet Sayacı</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#68c3de">
-<meta name="description" content="Sirac Koleji sınıfları için ortak ibadet sayacı">
+<meta name="description" content="Sirac Koleji sınıfları için ortak dua ve ibadet sayacı">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sirac Sayaç">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#12324a;--sky:#68c3de;--sky-d:#1f7a97;--tint:#eaf6fa;--bg:#f6fbfd;--line:#d3e8ef;--gold:#f0b429;--bad:#b3261e;
+:root{--ink:#12324a;--sky:#68c3de;--tint:#eaf6fa;--bg:#f6fbfd;--line:#d3e8ef;--gold:#f0b429;--bad:#b3261e;
 --head:"Fredoka","Trebuchet MS",sans-serif;--body:"Nunito Sans",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -26,12 +26,12 @@ header{background:#fff;border-bottom:3px solid var(--sky);display:flex;align-ite
 header img{height:38px;width:auto}
 header h1{font:600 1.15rem var(--head);margin:0;flex:1;min-width:140px}
 nav{display:flex;gap:6px;flex-wrap:wrap}
-button,.btn{font:600 .95rem var(--body);border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px}
+button{font:600 .95rem var(--body);border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px}
 button:hover{background:var(--tint)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.pri{background:var(--ink);color:#fff}
 button.pri:hover{background:#0b2133}
-button.on{background:var(--sky);border-color:var(--ink)}
+button.on{background:var(--sky)}
 button.danger{border-color:var(--bad);color:var(--bad)}
 main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
 h2{font:600 1.5rem var(--head);margin:0 0 4px}
@@ -40,29 +40,38 @@ p.sub{margin:0 0 16px;color:#46657a}
 .hero{background:var(--ink);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:18px}
 .hero small{display:block;opacity:.8}
 .hero .num{font:600 clamp(2.8rem,12vw,4.6rem)/1.05 var(--head);color:var(--sky)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}
 .tile{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
 .tile b{display:block;font:600 1.4rem var(--head)}
 .tile span{font-size:.85rem;color:#46657a}
-.bar{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;margin:8px 0}
-.bar .track{background:var(--tint);border-radius:8px;height:18px;overflow:hidden}
-.bar .fill{background:var(--sky);height:100%;border-radius:8px;min-width:4px}
-.bar b{font-family:var(--head);min-width:3ch;text-align:right}
+.track{background:var(--tint);border-radius:8px;height:14px;overflow:hidden}
+.fill{background:var(--sky);height:100%;border-radius:8px;min-width:3px}
+.fill.full{background:var(--gold)}
+.prog{margin:8px 0}
+.prog .t{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;margin-bottom:3px}
+.prog .t b{font-family:var(--head)}
 .card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 label{display:block;font-weight:700;margin:10px 0 4px}
 input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
 textarea{min-height:110px;resize:vertical}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
-.row .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
-.row .ct{font:600 1.4rem var(--head);min-width:3ch;text-align:center}
-.row button{min-width:48px;padding:8px 10px}
-.row .x{border:none;color:#7b93a3;min-width:44px;font-size:1.2rem}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .nm{flex:1 1 140px;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.row .ct{font:600 1.35rem var(--head);min-width:4ch;text-align:center}
+.row button{min-width:46px;padding:8px 10px}
+.row .x{border:none;color:#7b93a3;font-size:1.2rem}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:12px 0}
+.parts button{padding:6px 0;min-width:0}
+.parts button.p1{background:var(--gold);border-color:var(--ink)}
+.parts button.p2{background:var(--sky);border-color:var(--ink)}
+.legend{font-size:.88rem;color:#46657a}
 .msg{padding:10px 12px;border-radius:10px;background:var(--tint);margin:10px 0}
 .msg.err{background:#fde8e6;color:var(--bad)}
 .empty{color:#46657a;padding:12px 0}
-.top{display:flex;gap:12px;flex-wrap:wrap}
+.top{display:flex;gap:10px;flex-wrap:wrap}
 .top .tile{flex:1;min-width:140px}
+.cls-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cls-h b{font:600 1.2rem var(--head)}
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
 </style>
 </head>
@@ -78,7 +87,6 @@ textarea{min-height:110px;resize:vertical}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-/* 1) Firebase konsolundan aldığınız ayarları buraya yapıştırın (KURULUM.md, 3. adım). */
 const firebaseConfig = {
   apiKey: "AIzaSyA0KI4SbeXO2EGUU9MsaKd-hngoLWstT9k",
   authDomain: "sirac-sayac.firebaseapp.com",
@@ -90,13 +98,19 @@ const firebaseConfig = {
   measurementId: "G-6FJVLKY14L"
 };
 
-/* 2) İbadet türleri: istediğinizi ekleyip çıkarabilirsiniz. id değişmemeli, label serbest. */
-const TYPES = [
-  {id:"kuran",   label:"Kur’an (sayfa)"},
-  {id:"salavat", label:"Salavat"},
-  {id:"istigfar",label:"İstiğfar"},
-  {id:"tesbih",  label:"Tesbihat"},
-  {id:"namaz",   label:"Namaz (vakit)"}
+/* Öğretmenin tek dokunuşla ekleyebileceği hazır dualar. kind: "sayac" = adet sayılır, "parca" = cüz/parça paylaşılır. */
+const PRESETS = [
+  {name:"Büyük Cevşen Hatmi",           kind:"parca", target:51},
+  {name:"Muhtasar Cevşen Hatmi",        kind:"parca", target:20},
+  {name:"Salâten Nâriye",               kind:"sayac", target:4444},
+  {name:"Kuran-ı Kerim Hatmi",          kind:"parca", target:30},
+  {name:"Parçalı Kuran-ı Kerim Hatmi",  kind:"parca", target:60},
+  {name:"Yasin-i Şerif",                kind:"sayac", target:41},
+  {name:"Kelime-i Tevhid",              kind:"sayac", target:70000},
+  {name:"1000 İhlas",                   kind:"sayac", target:1000},
+  {name:"Salavat-ı Şerife",             kind:"sayac", target:1000},
+  {name:"Tevbe İstiğfar",               kind:"sayac", target:1000},
+  {name:"Elhamdülillah",                kind:"sayac", target:1000}
 ];
 const LEVELS = {ilkokul:"İlkokul", ortaokul:"Ortaokul"};
 
@@ -115,6 +129,15 @@ function h(tag, props, ...kids){
 const fmt = n => (n||0).toLocaleString("tr-TR");
 const sum = o => Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
 const natural = (a,b) => a.localeCompare(b,"tr",{numeric:true});
+const pct = (d,t) => Math.min(100, Math.round((d||0)/Math.max(1,t)*100));
+function progress(label, done, target, unit){
+  const p=pct(done,target);
+  return h("div",{class:"prog"},
+    h("div",{class:"t"},h("span",null,label),h("b",null,"%"+p)),
+    h("div",{class:"track",role:"progressbar","aria-valuenow":p,"aria-valuemin":0,"aria-valuemax":100,"aria-label":label},
+      h("div",{class:"fill"+(p>=100?" full":""),style:`width:${p}%`})),
+    h("div",{class:"legend"},fmt(done)+" / "+fmt(target)+(unit?" "+unit:"")));
+}
 
 const configured = firebaseConfig.apiKey !== "YOUR_API_KEY";
 let auth, db;
@@ -126,8 +149,7 @@ function clearListeners(){ offs.forEach(f=>f()); offs=[]; }
 
 /* ---------- Gezinme ---------- */
 function renderNav(){
-  const nav = $("#nav");
-  nav.replaceChildren(
+  $("#nav").replaceChildren(
     h("button",{onclick:()=>location.hash="#/pano"},"Okul panosu"),
     user ? h("button",{onclick:()=>location.hash="#/panel"}, isAdmin?"Yönetim":"Sınıfım") : h("button",{class:"pri",onclick:()=>location.hash="#/giris"},"Öğretmen girişi"),
     user ? h("button",{onclick:()=>auth.signOut().then(()=>location.hash="#/pano")},"Çıkış") : null
@@ -135,10 +157,9 @@ function renderNav(){
 }
 function route(){
   clearListeners();
-  if(!configured) return app.replaceChildren(setupView());
+  if(!configured) return app.replaceChildren(h("div",{class:"card"},h("h2",null,"Kurulum bekleniyor"),h("p",null,"index.html içindeki firebaseConfig alanını doldurun.")));
   const r = (location.hash.replace("#/","")||"pano");
   if(!ready) return app.replaceChildren(h("p",{class:"empty"},"Yükleniyor…"));
-  if(r==="giris" && !user) return app.replaceChildren(loginView());
   if(r==="panel" || r==="giris"){
     if(!user) return app.replaceChildren(loginView());
     if(isAdmin) return app.replaceChildren(adminView());
@@ -157,7 +178,7 @@ if (configured){
       try{ isAdmin = (await db.ref("admins/"+u.uid).once("value")).val()===true; }catch(e){}
       if(!isAdmin){
         const r=db.ref("teachers/"+u.uid);
-        const cb=s=>{profile=s.val(); if(location.hash==="#/panel") route();};
+        const cb=s=>{const was=JSON.stringify(profile); profile=s.val(); if(location.hash==="#/panel" && was!==JSON.stringify(profile)) route();};
         r.on("value",cb); profOff=()=>r.off("value",cb);
         profile=(await r.once("value")).val();
         if(!profile) db.ref("pending/"+u.uid).set({email:u.email,ts:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
@@ -169,38 +190,30 @@ if (configured){
 }
 renderNav(); route();
 
-/* ---------- Kurulum uyarısı ---------- */
-function setupView(){
-  return h("div",{class:"card"},
-    h("h2",null,"Kurulum bekleniyor"),
-    h("p",null,"Bu sayfa çalışmak için bir Firebase projesine bağlanmalı. index.html içindeki firebaseConfig alanını doldurun; adımlar KURULUM.md dosyasında.")
-  );
-}
-
 /* ---------- Herkese açık pano ---------- */
 function boardView(){
   const box = h("div",null,h("p",{class:"empty"},"Yükleniyor…"));
   if(configured) listen(db.ref("board"), s=>{
     const b=s.val()||{}, ids=Object.keys(b);
-    const byType={}; let total=0;
-    ids.forEach(id=>{ total+=b[id].total||0; for(const [t,n] of Object.entries(b[id].byType||{})) byType[t]=(byType[t]||0)+n; });
-    const max=Math.max(1,...ids.map(id=>b[id].total||0));
+    let total=0; const byName={};
+    ids.forEach(id=>{ total+=b[id].total||0; for(const d of Object.values(b[id].duas||{})) byName[d.name]=(byName[d.name]||0)+(d.done||0); });
     const groups=Object.entries(LEVELS).map(([lv,title])=>{
       const cls=ids.filter(id=>b[id].level===lv).sort((x,y)=>natural(b[x].name,b[y].name));
       if(!cls.length) return null;
-      return h("section",null,h("h3",null,title),
-        cls.map(id=>h("div",{class:"bar"},
-          h("span",null,b[id].name),
-          h("div",{class:"track"},h("div",{class:"fill",style:`width:${Math.round((b[id].total||0)/max*100)}%`})),
-          h("b",null,fmt(b[id].total)))));
+      return h("section",null,h("h3",null,title),cls.map(id=>{
+        const duas=Object.values(b[id].duas||{}).sort((x,y)=>natural(x.name,y.name));
+        return h("div",{class:"card"},
+          h("div",{class:"cls-h"},h("b",null,b[id].name+" sınıfı"),h("span",null,fmt(b[id].total)+" okuma")),
+          duas.length? duas.map(d=>progress(d.name,d.done,d.target,d.kind==="parca"?"parça okundu":"")) : h("p",{class:"empty"},"Henüz dua eklenmedi."));
+      }));
     });
     box.replaceChildren(
-      h("div",{class:"hero"},h("small",null,"Sirac Koleji olarak birlikte"),h("div",{class:"num"},fmt(total)),h("small",null,"ibadet sayısına ulaştık")),
-      h("div",{class:"tiles"},TYPES.map(t=>h("div",{class:"tile"},h("b",null,fmt(byType[t.id])),h("span",null,t.label)))),
+      h("div",{class:"hero"},h("small",null,"Sirac Koleji olarak birlikte"),h("div",{class:"num"},fmt(total)),h("small",null,"okumaya ulaştık")),
+      Object.keys(byName).length? h("div",{class:"tiles"},Object.entries(byName).sort((a,b)=>b[1]-a[1]).map(([n,v])=>h("div",{class:"tile"},h("b",null,fmt(v)),h("span",null,n)))) : null,
       ids.length? groups : h("p",{class:"empty"},"Henüz sınıf eklenmedi.")
     );
   });
-  return h("div",null,h("h2",null,"Okul panosu"),h("p",{class:"sub"},"Sınıfların toplam katkısı. Öğrenci adları burada görünmez."),box);
+  return h("div",null,h("h2",null,"Okul panosu"),h("p",{class:"sub"},"Sınıfların dua ilerlemesi. Öğrenci adları burada görünmez."),box);
 }
 
 /* ---------- Giriş ---------- */
@@ -219,7 +232,6 @@ function loginView(){
       h("button",{type:"button",onclick:()=>{ if(!email.value) return msg.replaceChildren(h("div",{class:"msg err"},"Önce e-posta adresinizi yazın."));
         auth.sendPasswordResetEmail(email.value.trim()).then(()=>msg.replaceChildren(h("div",{class:"msg"},"Şifre yenileme bağlantısı e-postanıza gönderildi."))).catch(()=>msg.replaceChildren(h("div",{class:"msg err"},"Bağlantı gönderilemedi.")));}},"Şifremi unuttum")));
 }
-
 function pendingView(){
   return h("div",{class:"card"},h("h2",null,"Hesabınız onay bekliyor"),
     h("p",null,"Giriş yaptınız. Okul yönetimi hesabınızı bir sınıfa bağladığında bu sayfa kendiliğinden açılır."),
@@ -227,42 +239,108 @@ function pendingView(){
 }
 
 /* ---------- Öğretmen paneli ---------- */
-async function change(cid,sid,t,n){
-  const res = await db.ref(`classes/${cid}/students/${sid}/c/${t}`).transaction(v=>{const x=(v||0)+n; return x<0?undefined:x;});
-  if(res.committed){
-    const b=db.ref("board/"+cid), up=v=>Math.max(0,(v||0)+n);
-    b.child("total").transaction(up); b.child("byType/"+t).transaction(up);
-  }
-}
 function teacherView(){
-  const cid=profile.classId; let type=TYPES[0].id, data={};
-  const chips=h("div",{class:"chips"}), tiles=h("div",{class:"top"}), list=h("div"), notice=h("div");
-  const drawChips=()=>chips.replaceChildren(...TYPES.map(t=>h("button",{class:t.id===type?"on":"",onclick:()=>{type=t.id;drawChips();draw();}},t.label)));
-  const names=h("textarea",{placeholder:"Her satıra bir öğrenci\nAyşe K.\nMehmet Y."});
+  const cid=profile.classId; let D={}, S={}, sel=null, who="", last="";
+  const chips=h("div",{class:"chips"}), body=h("div"), notice=h("div");
+  const ref=p=>db.ref(`classes/${cid}/${p}`);
+  const shared=id=>(D[id].shared||0);
+  const stat=id=>{
+    const d=D[id];
+    if(d.kind==="parca"){ const p=Object.values(d.parts||{}); return {done:p.filter(x=>x.s===2).length, wait:p.filter(x=>x.s===1).length}; }
+    return {done:shared(id)+Object.values(S).reduce((a,s)=>a+(((s.n||{})[id])||0),0), wait:0};
+  };
+  function syncBoard(){
+    let total=0; const duas={};
+    for(const id of Object.keys(D)){ const s=stat(id); total+=s.done; duas[id]={name:D[id].name,kind:D[id].kind,target:D[id].target,done:s.done,wait:s.wait}; }
+    const sm={total,duas}, j=JSON.stringify(sm);
+    if(j!==last){ last=j; db.ref("board/"+cid).update(sm).catch(()=>{}); }
+  }
+  const add=(id,sid,n)=>ref(sid?`students/${sid}/n/${id}`:`duas/${id}/shared`).transaction(v=>{const x=(v||0)+n; return x<0?undefined:x;});
+  const tap=(id,k)=>{
+    const cur=((D[id].parts||{})[k]);
+    const r=ref(`duas/${id}/parts/${k}`);
+    if(!cur) r.set({s:1,who});
+    else if(cur.s===1) r.set({s:2,who:cur.who||""});
+    else r.remove();
+  };
+
+  function rowFor(id,name,count,sid){
+    const label=sid?name:"Sınıf adına";
+    return h("div",{class:"row"},
+      h("span",{class:"nm"},name),
+      h("span",{class:"ct","aria-live":"polite"},fmt(count)),
+      h("button",{"aria-label":label+" için bir azalt",onclick:()=>add(id,sid,-1)},"−1"),
+      h("button",{class:"pri","aria-label":label+" için bir ekle",onclick:()=>add(id,sid,1)},"+1"),
+      h("button",{"aria-label":label+" için on ekle",onclick:()=>add(id,sid,10)},"+10"),
+      h("button",{"aria-label":label+" için yüz ekle",onclick:()=>add(id,sid,100)},"+100"),
+      sid? h("button",{class:"x","aria-label":name+" öğrencisini sil",onclick:()=>removeStudent(sid,name)},"×") : null);
+  }
+  function duaPanel(id){
+    const d=D[id], st=stat(id);
+    const head=[h("h3",{style:"margin-top:0"},d.name),
+      progress(d.kind==="parca"?"Okunan parça":"Okunan adet", st.done, d.target, d.kind==="parca"?"parça":"")];
+    let inner;
+    if(d.kind==="parca"){
+      const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
+      const pick=h("select",{"aria-label":"Parçayı alan öğrenci",onchange:e=>{who=e.target.value;}},
+        h("option",{value:""},"Öğrenci seçilmedi"),sids.map(s=>h("option",{value:S[s].name,selected:S[s].name===who},S[s].name)));
+      const n=Math.min(d.target,200), parts=d.parts||{};
+      const waiting=Object.entries(parts).filter(([,p])=>p.s===1).sort((a,b)=>a[0]-b[0]);
+      inner=[h("label",null,"Parçayı alan öğrenci"),pick,
+        h("p",{class:"legend"},"Boş parçaya dokununca “okunacak” olur, bir daha dokununca “okundu”, üçüncüde boşalır."),
+        h("div",{class:"parts"},Array.from({length:n},(_,i)=>{const k=i+1,p=parts[k];
+          return h("button",{class:p?(p.s===2?"p2":"p1"):"",title:p&&p.who?p.who:"","aria-label":`${k}. parça, `+(p?(p.s===2?"okundu":"okunacak"):"boş")+(p&&p.who?`, ${p.who}`:""),onclick:()=>tap(id,k)},k);})),
+        h("p",{class:"legend"},`Okundu: ${st.done} · Okunacak: ${st.wait} · Boş: ${n-st.done-st.wait}`),
+        waiting.length? h("p",{class:"legend"},"Okunacaklar: "+waiting.map(([k,p])=>k+(p.who?" ("+p.who+")":"")).join(", ")) : null];
+    }else{
+      const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
+      inner=[rowFor(id,"Tüm sınıf (ortak okuma)",shared(id),null),
+        ...sids.map(s=>rowFor(id,S[s].name,((S[s].n||{})[id])||0,s)),
+        sids.length?null:h("p",{class:"empty"},"Öğrenci eklemeden de “Tüm sınıf” satırıyla sayı girebilirsiniz.")];
+    }
+    return h("div",{class:"card"},head,inner,
+      h("div",{class:"top",style:"margin-top:14px"},
+        h("button",{onclick:()=>newRound(id)},"Yeni tur başlat"),
+        h("button",{class:"danger",onclick:()=>removeDua(id)},"Duayı sil")));
+  }
   function draw(){
-    const st=data.students||{}, ids=Object.keys(st).sort((a,b)=>natural(st[a].name,st[b].name));
-    const sel=ids.reduce((a,id)=>a+((st[id].c||{})[type]||0),0), all=ids.reduce((a,id)=>a+sum(st[id].c),0);
-    tiles.replaceChildren(
-      h("div",{class:"tile"},h("b",null,fmt(sel)),h("span",null,TYPES.find(t=>t.id===type).label+" – sınıf")),
-      h("div",{class:"tile"},h("b",null,fmt(all)),h("span",null,"Tüm ibadetler – sınıf")),
-      h("div",{class:"tile"},h("b",null,fmt(ids.length)),h("span",null,"Öğrenci")));
-    list.replaceChildren(...(ids.length? ids.map(id=>{
-      const s=st[id], n=(s.c||{})[type]||0;
-      return h("div",{class:"row"},
-        h("span",{class:"nm"},s.name),
-        h("button",{"aria-label":s.name+" için bir azalt",onclick:()=>change(cid,id,type,-1)},"−1"),
-        h("span",{class:"ct","aria-live":"polite"},fmt(n)),
-        h("button",{class:"pri","aria-label":s.name+" için bir ekle",onclick:()=>change(cid,id,type,1)},"+1"),
-        h("button",{"aria-label":s.name+" için beş ekle",onclick:()=>change(cid,id,type,5)},"+5"),
-        h("button",{class:"x","aria-label":s.name+" öğrencisini sil",onclick:()=>removeStudent(id,s)},"×"));
-    }) : [h("p",{class:"empty"},"Henüz öğrenci yok. Aşağıdan öğrenci adlarını ekleyin.")]));
+    const ids=Object.keys(D).sort((a,b)=>(D[a].order||0)-(D[b].order||0));
+    if(!ids.includes(sel)) sel=ids[0]||null;
+    chips.replaceChildren(...ids.map(id=>h("button",{class:id===sel?"on":"",onclick:()=>{sel=id;draw();}},D[id].name)));
+    body.replaceChildren(sel? duaPanel(sel) : h("p",{class:"empty"},"Henüz dua eklenmedi. Aşağıdan bir dua seçip ekleyin."));
   }
-  function removeStudent(id,s){
-    if(!confirm(s.name+" silinsin mi? Bu öğrencinin sayıları sınıf toplamından da düşülür.")) return;
-    const b=db.ref("board/"+cid);
-    for(const [t,n] of Object.entries(s.c||{})){ const dn=v=>Math.max(0,(v||0)-n); b.child("total").transaction(dn); b.child("byType/"+t).transaction(dn); }
-    db.ref(`classes/${cid}/students/${id}`).remove();
+  function newRound(id){
+    if(!confirm(D[id].name+" için sayaç sıfırlansın mı? Yeni tur başlar.")) return;
+    const up={}; up[`classes/${cid}/duas/${id}/shared`]=null; up[`classes/${cid}/duas/${id}/parts`]=null;
+    Object.keys(S).forEach(s=>{up[`classes/${cid}/students/${s}/n/${id}`]=null;});
+    db.ref().update(up);
   }
+  function removeDua(id){
+    if(!confirm(D[id].name+" silinsin mi? Bu duanın tüm kayıtları da silinir.")) return;
+    const up={}; up[`classes/${cid}/duas/${id}`]=null;
+    Object.keys(S).forEach(s=>{up[`classes/${cid}/students/${s}/n/${id}`]=null;});
+    db.ref().update(up);
+  }
+  function removeStudent(sid,name){
+    if(!confirm(name+" silinsin mi? Öğrencinin sayıları sınıf toplamından da düşülür.")) return;
+    ref("students/"+sid).remove();
+  }
+
+  /* dua ekleme formu */
+  const ps=h("select",{"aria-label":"Dua"},PRESETS.map((p,i)=>h("option",{value:i},p.name)),h("option",{value:"x"},"Başka bir dua…"));
+  const cn=h("input",{placeholder:"Dua adı",maxlength:50});
+  const ck=h("select",null,h("option",{value:"sayac"},"Sayaç (adet sayılır)"),h("option",{value:"parca"},"Parçalı (cüz/parça paylaşılır)"));
+  const tg=h("input",{type:"number",min:1,max:1000000,inputmode:"numeric"});
+  const custom=h("div",{style:"display:none"},h("label",null,"Dua adı"),cn,h("label",null,"Tür"),ck);
+  const fill=()=>{const p=PRESETS[ps.value]; custom.style.display=p?"none":"block"; if(p) tg.value=p.target;};
+  ps.addEventListener("change",fill); fill();
+  function addDua(){
+    const p=PRESETS[ps.value], name=p?p.name:cn.value.trim(), kind=p?p.kind:ck.value, target=Math.floor(+tg.value);
+    if(!name||!(target>=1)) return notice.replaceChildren(h("div",{class:"msg err"},"Dua adını ve hedefi girin."));
+    if(kind==="parca" && target>200) return notice.replaceChildren(h("div",{class:"msg err"},"Parçalı duada en fazla 200 parça olabilir."));
+    ref("duas").push({name,kind,target,order:Date.now()}).then(()=>notice.replaceChildren(h("div",{class:"msg"},name+" eklendi."))).catch(()=>notice.replaceChildren(h("div",{class:"msg err"},"Eklenemedi. İnternet bağlantısını kontrol edin.")));
+  }
+  const names=h("textarea",{placeholder:"Her satıra bir öğrenci\nAyşe K.\nMehmet Y."});
   function addStudents(){
     const lines=names.value.split("\n").map(x=>x.trim()).filter(Boolean);
     if(!lines.length) return;
@@ -270,15 +348,19 @@ function teacherView(){
     db.ref().update(up).then(()=>{names.value="";notice.replaceChildren(h("div",{class:"msg"},lines.length+" öğrenci eklendi."));})
       .catch(()=>notice.replaceChildren(h("div",{class:"msg err"},"Eklenemedi. İnternet bağlantısını kontrol edin.")));
   }
-  listen(db.ref("classes/"+cid), s=>{ data=s.val()||{}; draw(); });
-  drawChips();
+
+  listen(db.ref("classes/"+cid), s=>{ const v=s.val()||{}; D=v.duas||{}; S=v.students||{}; draw(); syncBoard(); });
   return h("div",null,
     h("h2",null,profile.name+" sınıfı"),
-    h("p",{class:"sub"},LEVELS[profile.level]+" · Öğrencinin yaptığı ibadet sayısını ilgili düğmelerle girin."),
-    chips,tiles,h("div",{class:"card"},list),
+    h("p",{class:"sub"},LEVELS[profile.level]+" · Duayı seçin, okunan sayıyı veya parçayı girin."),
+    chips,body,
+    h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Dua ekle"),
+      h("label",null,"Dua"),ps,custom,h("label",null,"Hedef"),tg,
+      h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addDua},"Duayı ekle"))),
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğrenci ekle"),
       h("p",{class:"sub"},"Gizlilik için ad ve soyadın ilk harfi yeterlidir (ör. Ayşe K.)."),
-      names,h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addStudents},"Öğrencileri ekle")),notice));
+      names,h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addStudents},"Öğrencileri ekle"))),
+    notice);
 }
 
 /* ---------- Yönetim paneli ---------- */
