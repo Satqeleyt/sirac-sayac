@@ -124,6 +124,11 @@ textarea{min-height:110px;resize:vertical}
  .sheet:last-child{page-break-after:auto;break-after:auto}
  @page{margin:12mm}
 }
+.selgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.sel{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:6px 10px;background:#fff;margin:0;font-weight:700;cursor:pointer}
+.sel.on{border-color:var(--blue);background:var(--tint)}
+.sel span{flex:1;min-width:0;overflow-wrap:anywhere}
+.sel small{font:600 .95rem var(--head);color:var(--blue);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -244,13 +249,14 @@ function calc(cd){
     }
     duaInfo[did]={name:d.name,kind:d.kind,target:d.target,done:tot,pct:pct(tot,d.target),order:d.order||0};
   }
-  tids.forEach(t=>{const dn=sids.filter(s=>(T[t].done||{})[s]).length; tstat[t]={dn,total:sids.length,pct:pct(dn,Math.max(1,sids.length))};});
-  sids.forEach(s=>{per[s].done=tids.filter(t=>(T[t].done||{})[s]).length; per[s].pct=tids.length?Math.round(per[s].done/tids.length*100):null;});
+  const isA=(t,s)=>!T[t].to||!!T[t].to[s];
+  tids.forEach(t=>{const as=sids.filter(s=>isA(t,s)), dn=as.filter(s=>(T[t].done||{})[s]).length; tstat[t]={dn,total:as.length,pct:pct(dn,Math.max(1,as.length))};});
+  sids.forEach(s=>{const my=tids.filter(t=>isA(t,s)); per[s].assigned=my.length; per[s].done=my.filter(t=>(T[t].done||{})[s]).length; per[s].pct=my.length?Math.round(per[s].done/my.length*100):null;});
   const dl=Object.values(duaInfo);
-  return {D,S,T,sids,tids,per,duaInfo,tstat,
+  return {D,S,T,sids,tids,per,duaInfo,tstat,isA,
     readTotal:dl.reduce((a,d)=>a+d.done,0),
     duaPct:dl.length?Math.round(dl.reduce((a,d)=>a+d.pct,0)/dl.length):null,
-    taskPct:(tids.length&&sids.length)?Math.round(sids.reduce((a,s)=>a+per[s].done,0)/(tids.length*sids.length)*100):null};
+    taskPct:(()=>{const A=sids.reduce((a,s)=>a+per[s].assigned,0);return A?Math.round(sids.reduce((a,s)=>a+per[s].done,0)/A*100):null;})()};
 }
 const KINDS={odev:"Ödev",ezber:"Ezber",gorev:"Görev"};
 const level=p=>p==null?"Görev verilmedi":p>=90?"Çok iyi":p>=70?"İyi":p>=50?"Gelişiyor":"Desteklenmeli";
@@ -263,11 +269,11 @@ function studentSheet(c,sid,m){
   const s=c.S[sid], p=c.per[sid];
   return h("section",{class:"sheet"},sheetHead("Öğrenci Gelişim Karnesi"),
     h("div",{class:"kv"},kv("Öğrenci",s.name),kv("Sınıf",m.name+" ("+LEVELS[m.level]+")"),kv("Sınıf öğretmeni",m.teacher?tc(m.teacher):"—")),
-    h("div",{class:"tiles"},tile(fmt(p.read),"Toplam okuma"),tile(p.done+" / "+c.tids.length,"Tamamlanan görev"),tile(p.pct==null?"–":"%"+p.pct,"Görev tamamlama"),tile(level(p.pct),"Değerlendirme")),
+    h("div",{class:"tiles"},tile(fmt(p.read),"Toplam okuma"),tile(p.done+" / "+p.assigned,"Tamamlanan görev"),tile(p.pct==null?"–":"%"+p.pct,"Görev tamamlama"),tile(level(p.pct),"Değerlendirme")),
     h("h3",null,"Dua ve zikir katkısı"),
     Object.keys(c.duaInfo).length? table(["Dua","Öğrencinin katkısı","Sınıf hedefi ilerlemesi"],Object.keys(c.duaInfo).sort((a,b)=>c.duaInfo[a].order-c.duaInfo[b].order).map(id=>{const d=c.duaInfo[id], n=p.dua[id]||0; return [d.name,fmt(n)+(d.kind==="parca"?" parça":""),"%"+d.pct+" ("+fmt(d.done)+" / "+fmt(d.target)+")"];})) : h("p",{class:"legend"},"Henüz dua tanımlanmadı."),
     h("h3",null,"Ödev, ezber ve görevler"),
-    c.tids.length? table(["Görev","Tür","Son tarih","Durum"],c.tids.map(t=>{const x=c.T[t]; return [x.title,KINDS[x.kind]||"Görev",x.due?new Date(x.due).toLocaleDateString("tr-TR"):"–",(x.done||{})[sid]?"✓ Tamamladı":"Bekliyor"];})) : h("p",{class:"legend"},"Henüz görev verilmedi."),
+    p.assigned? table(["Görev","Tür","Son tarih","Durum"],c.tids.filter(t=>c.isA(t,sid)).map(t=>{const x=c.T[t]; return [x.title,KINDS[x.kind]||"Görev",x.due?new Date(x.due).toLocaleDateString("tr-TR"):"–",(x.done||{})[sid]?"✓ Tamamladı":"Bekliyor"];})) : h("p",{class:"legend"},"Henüz görev verilmedi."),
     h("h3",null,"Öğretmen görüşü"),h("div",{class:"note"}),
     h("div",{class:"sign"},h("div",null,"Sınıf öğretmeni"),h("div",null,"Okul yönetimi"),h("div",null,"Veli")));
 }
@@ -279,7 +285,7 @@ function classSheet(c,m){
     h("h3",null,"Ödev ve görevler"),
     c.tids.length? table(["Görev","Tür","Tamamlayan","Oran"],c.tids.map(t=>[c.T[t].title,KINDS[c.T[t].kind]||"Görev",c.tstat[t].dn+" / "+c.tstat[t].total,"%"+c.tstat[t].pct])) : h("p",{class:"legend"},"Henüz görev verilmedi."),
     h("h3",null,"Öğrenciler"),
-    c.sids.length? table(["Öğrenci","Toplam okuma","Tamamlanan görev","Oran","Değerlendirme"],c.sids.map(s=>[c.S[s].name,c.per[s].read,c.per[s].done+" / "+c.tids.length,c.per[s].pct==null?"–":"%"+c.per[s].pct,level(c.per[s].pct)])) : h("p",{class:"legend"},"Öğrenci yok."),
+    c.sids.length? table(["Öğrenci","Toplam okuma","Tamamlanan görev","Oran","Değerlendirme"],c.sids.map(s=>[c.S[s].name,c.per[s].read,c.per[s].done+" / "+c.per[s].assigned,c.per[s].pct==null?"–":"%"+c.per[s].pct,level(c.per[s].pct)])) : h("p",{class:"legend"},"Öğrenci yok."),
     h("div",{class:"sign"},h("div",null,"Sınıf öğretmeni"),h("div",null,"Okul yönetimi")));
 }
 function showReport(title,nodes){
@@ -390,7 +396,7 @@ function pendingView(){
 
 /* ---------- Öğretmen paneli ---------- */
 function teacherView(){
-  const cid=profile.classId; let D={}, S={}, sel=null, who="", last="", BD={}; const dpicked=new Set(); let bulkAmt=1;
+  const cid=profile.classId; let D={}, S={}, sel=null, who="", last="", BD={}; const picked=new Set(); let bulkAmt=1;
   const chips=h("div",{class:"chips"}), body=h("div"), notice=h("div");
   const ref=p=>db.ref(`classes/${cid}/${p}`);
   const shared=id=>(D[id].shared||0);
@@ -409,7 +415,7 @@ function teacherView(){
   const tap=(id,k)=>{
     const cur=((D[id].parts||{})[k]);
     const r=ref(`duas/${id}/parts/${k}`);
-    if(!cur) r.set({s:1,sid:who,who:S[who]?S[who].name:""});
+    if(!cur){ const w=picked.size===1?[...picked][0]:""; r.set({s:1,sid:w,who:S[w]?S[w].name:""}); }
     else if(cur.s===1) r.set({s:2,sid:cur.sid||"",who:cur.who||""});
     else r.remove();
   };
@@ -417,7 +423,6 @@ function teacherView(){
   function rowFor(id,name,count,sid){
     const label=sid?name:"Sınıf adına";
     return h("div",{class:"row"},
-      sid? h("input",{type:"checkbox",class:"chk",checked:dpicked.has(sid),"aria-label":name+" seç",onchange:e=>{e.target.checked?dpicked.add(sid):dpicked.delete(sid);draw();}}) : null,
       h("span",{class:"nm"},name),
       h("span",{class:"ct","aria-live":"polite"},fmt(count)),
       h("button",{"aria-label":label+" için bir azalt",onclick:()=>add(id,sid,-1)},"−1"),
@@ -426,38 +431,42 @@ function teacherView(){
       h("button",{"aria-label":label+" için yüz ekle",onclick:()=>add(id,sid,100)},"+100"),
       sid? h("button",{class:"x","aria-label":name+" öğrencisini sil",onclick:()=>removeStudent(sid,name)},"×") : null);
   }
-  function bulkBar(id,sids){
+  function bulkBar(id){
+    const mine=()=>[...picked].filter(x=>S[x]);
     const amt=h("input",{type:"number",min:1,max:100000,value:bulkAmt,inputmode:"numeric","aria-label":"Eklenecek adet",style:"width:120px",oninput:e=>{bulkAmt=Math.max(1,Math.floor(+e.target.value)||1);}});
-    const go=sg=>{ [...dpicked].filter(x=>S[x]).forEach(x=>add(id,x,sg*bulkAmt)); };
+    const go=sg=>{ mine().forEach(x=>add(id,x,sg*bulkAmt)); };
     return h("div",{class:"card",style:"margin:0 0 10px;border-top-color:var(--gold)"},
-      h("p",{class:"legend"},"Öğrencileri işaretleyin, adedi yazın ve seçilenlere topluca ekleyin. Tek tek de ekleyebilirsiniz."),
-      h("div",{class:"top"},h("button",{onclick:()=>{sids.forEach(x=>dpicked.add(x));draw();}},"Tümünü seç"),h("button",{onclick:()=>{dpicked.clear();draw();}},"Seçimi temizle")),
-      h("div",{class:"top",style:"margin-top:10px;align-items:center"},amt,
-        h("button",{class:"pri",disabled:!dpicked.size,onclick:()=>go(1)},`Seçilenlere ekle (${dpicked.size})`),
-        h("button",{disabled:!dpicked.size,onclick:()=>go(-1)},"Seçilenlerden düş")));
+      h("p",{class:"legend"},"Yukarıdaki listeden öğrencileri işaretleyin, adedi yazın ve seçilenlere topluca ekleyin."),
+      h("div",{class:"top",style:"align-items:center"},amt,
+        [1,10,100].map(n=>h("button",{onclick:()=>{bulkAmt=n;draw();}},"+"+n)),
+        h("button",{class:"pri",disabled:!mine().length,onclick:()=>go(1)},`Seçilenlere ekle (${mine().length})`),
+        h("button",{disabled:!mine().length,onclick:()=>go(-1)},"Seçilenlerden düş")));
   }
   function duaPanel(id){
     const d=D[id], st=stat(id);
     const head=[h("h3",{style:"margin-top:0"},d.name),
       progress(d.kind==="parca"?"Okunan parça":"Okunan adet", st.done, d.target, d.kind==="parca"?"parça":"")];
     let inner;
+    const mine=[...picked].filter(x=>S[x]);
     if(d.kind==="parca"){
-      const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
-      const pick=h("select",{"aria-label":"Parçayı alan öğrenci",onchange:e=>{who=e.target.value;}},
-        h("option",{value:""},"Öğrenci seçilmedi"),sids.map(s=>h("option",{value:s,selected:s===who},S[s].name)));
       const n=Math.min(d.target,200), parts=d.parts||{};
+      const freeKs=Array.from({length:n},(_,i)=>i+1).filter(k=>!parts[k]);
       const waiting=Object.entries(parts).filter(([,p])=>p.s===1).sort((a,b)=>a[0]-b[0]);
-      inner=[h("label",null,"Parçayı alan öğrenci"),pick,
-        h("p",{class:"legend"},"Boş parçaya dokununca “okunacak” olur, bir daha dokununca “okundu”, üçüncüde boşalır."),
+      const distribute=()=>{ const up={}; freeKs.forEach((k,i)=>{const sid=mine[i%mine.length]; up[`classes/${cid}/duas/${id}/parts/${k}`]={s:1,sid,who:S[sid].name};}); db.ref().update(up); };
+      const heldBy=p=>p.sid? mine.includes(p.sid) : mine.some(x=>S[x].name===p.who);
+      const markRead=()=>{ const up={}; waiting.forEach(([k,p])=>{ if(heldBy(p)) up[`classes/${cid}/duas/${id}/parts/${k}/s`]=2; }); if(Object.keys(up).length) db.ref().update(up); };
+      inner=[
+        h("p",{class:"legend"},"Listeden öğrencileri işaretleyin: boş parçalar seçilenlere eşit dağıtılır, seçilenlerin parçaları topluca “okundu” yapılır. Tek öğrenci işaretliyken parçaya dokunursanız parça o öğrenciye yazılır."),
+        h("div",{class:"top",style:"margin-bottom:8px"},
+          h("button",{class:"pri",disabled:!mine.length||!freeKs.length,onclick:distribute},`Boş parçaları seçilenlere dağıt (${freeKs.length} parça, ${mine.length} öğrenci)`),
+          h("button",{disabled:!mine.length||!waiting.some(([,p])=>heldBy(p)),onclick:markRead},"Seçilenlerin parçalarını okundu yap")),
+        h("p",{class:"legend"},"Parçaya dokununca: boş → okunacak → okundu → boş."),
         h("div",{class:"parts"},Array.from({length:n},(_,i)=>{const k=i+1,p=parts[k];
           return h("button",{class:p?(p.s===2?"p2":"p1"):"",title:p&&p.who?p.who:"","aria-label":`${k}. parça, `+(p?(p.s===2?"okundu":"okunacak"):"boş")+(p&&p.who?`, ${p.who}`:""),onclick:()=>tap(id,k)},k);})),
         h("p",{class:"legend"},`Okundu: ${st.done} · Okunacak: ${st.wait} · Boş: ${n-st.done-st.wait}`),
         waiting.length? h("p",{class:"legend"},"Okunacaklar: "+waiting.map(([k,p])=>k+(p.who?" ("+p.who+")":"")).join(", ")) : null];
     }else{
-      const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
-      inner=[bulkBar(id,sids),rowFor(id,"Tüm sınıf (ortak okuma)",shared(id),null),
-        ...sids.map(s=>rowFor(id,S[s].name,((S[s].n||{})[id])||0,s)),
-        sids.length?null:h("p",{class:"empty"},"Öğrenci eklemeden de “Tüm sınıf” satırıyla sayı girebilirsiniz.")];
+      inner=[bulkBar(id),rowFor(id,"Tüm sınıf (ortak okuma)",shared(id),null)];
     }
     return h("div",{class:"card"},head,inner,
       h("div",{class:"top",style:"margin-top:14px"},
@@ -467,7 +476,7 @@ function teacherView(){
   function draw(){
     const ids=Object.keys(D).sort((a,b)=>(D[a].order||0)-(D[b].order||0));
     if(!ids.includes(sel)) sel=ids[0]||null;
-    chips.replaceChildren(...ids.map(id=>h("button",{class:id===sel?"on":"",onclick:()=>{sel=id;draw();}},D[id].name)));
+    chips.replaceChildren(...ids.map(id=>h("button",{class:id===sel?"on":"",onclick:()=>{sel=id;draw();drawSel();}},D[id].name)));
     body.replaceChildren(sel? duaPanel(sel) : h("p",{class:"empty"},"Henüz dua eklenmedi. Aşağıdan bir dua seçip ekleyin."));
   }
   function newRound(id){
@@ -524,66 +533,95 @@ function teacherView(){
       h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Genel durum"),h("div",{class:"donuts"},donut(c.duaPct,"Dua hedefleri (ort.)"),donut(c.taskPct,"Görev tamamlama"))),
       h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Dua ilerlemesi"),duas.length? duas.map(d=>hbar(d.name,d.done,d.target,"%"+d.pct)) : h("p",{class:"empty"},"Henüz dua eklenmedi.")),
       h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Ödev ve görev tamamlama"),c.tids.length? c.tids.map(t=>hbar(c.T[t].title,c.tstat[t].dn,c.tstat[t].total,c.tstat[t].dn+"/"+c.tstat[t].total)) : h("p",{class:"empty"},"Henüz görev verilmedi.")),
-      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğrenci katkısı ve görevleri"),c.sids.length? c.sids.map(x=>hbar(S[x].name,c.per[x].read,maxRead,fmt(c.per[x].read)+" · "+c.per[x].done+"/"+c.tids.length+" görev")) : h("p",{class:"empty"},"Henüz öğrenci eklenmedi.")),
+      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğrenci katkısı ve görevleri"),c.sids.length? c.sids.map(x=>hbar(S[x].name,c.per[x].read,maxRead,fmt(c.per[x].read)+" · "+c.per[x].done+"/"+c.per[x].assigned+" görev")) : h("p",{class:"empty"},"Henüz öğrenci eklenmedi.")),
       h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Rapor ve karneler"),
         h("div",{class:"top"},h("button",{class:"pri",onclick:()=>reportClass(cid,m)},"Sınıf raporu"),h("button",{onclick:()=>reportStudents(cid,m)},"Tüm öğrenci karneleri")),
         h("label",null,"Bireysel karne"),rs,
         h("div",{style:"margin-top:10px"},h("button",{disabled:!c.sids.length,onclick:()=>repSid&&reportStudents(cid,m,[repSid])},"Seçili öğrencinin karnesi"))));
   }
-  let tab="durum", tsel=null, T={}; const picked=new Set();
+  let tab="durum", tsel=null, T={};
   const KIND={odev:"Ödev",ezber:"Ezber",gorev:"Görev"};
   const duaBox=h("div"), taskBox=h("div",{style:"display:none"}), tabs=h("div",{class:"tabs"});
   const tchips=h("div",{class:"chips"}), tbody=h("div");
   const tt=h("input",{placeholder:"Örn. Yasin-i Şerif ezberi",maxlength:80,"aria-label":"Görev başlığı"});
   const tk=h("select",{"aria-label":"Tür"},Object.entries(KIND).map(([k,v])=>h("option",{value:k},v)));
   const td=h("input",{type:"date","aria-label":"Son tarih"});
-  function addTask(){
-    const title=tt.value.trim();
+  const assigned=t=>Object.keys(S).filter(x=>!t.to||t.to[x]);
+  function addTask(toPicked){
+    const title=tt.value.trim(), mine=[...picked].filter(x=>S[x]);
     if(!title) return notice.replaceChildren(h("div",{class:"msg err"},"Görev başlığını yazın."));
-    ref("tasks").push({title,kind:tk.value,due:td.value||"",created:Date.now()})
-      .then(()=>{tt.value="";td.value="";notice.replaceChildren(h("div",{class:"msg"},"Görev eklendi."));})
+    if(toPicked && !mine.length) return notice.replaceChildren(h("div",{class:"msg err"},"Önce listeden öğrencileri işaretleyin."));
+    const o={title,kind:tk.value,due:td.value||"",created:Date.now()};
+    if(toPicked) o.to=Object.fromEntries(mine.map(x=>[x,true]));
+    ref("tasks").push(o)
+      .then(()=>{tt.value="";td.value="";notice.replaceChildren(h("div",{class:"msg"},toPicked?mine.length+" öğrenciye ödevlendirildi.":"Tüm sınıfa ödevlendirildi."));})
       .catch(()=>notice.replaceChildren(h("div",{class:"msg err"},"Eklenemedi. İnternet bağlantısını kontrol edin.")));
   }
   function setDone(tid,sids,val){
-    const up={}; sids.forEach(s=>{up[`classes/${cid}/tasks/${tid}/done/${s}`]=val?Date.now():null;});
+    const up={}; sids.forEach(x=>{up[`classes/${cid}/tasks/${tid}/done/${x}`]=val?Date.now():null;});
     db.ref().update(up);
   }
   function drawTasks(){
     const tids=Object.keys(T).sort((a,b)=>(T[b].created||0)-(T[a].created||0));
     if(!tids.includes(tsel)) tsel=tids[0]||null;
-    const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
-    [...picked].forEach(s=>{if(!S[s]) picked.delete(s);});
     tchips.replaceChildren(...tids.map(id=>{
-      const dn=Object.keys(T[id].done||{}).filter(s=>S[s]).length;
-      return h("button",{class:id===tsel?"on":"",onclick:()=>{tsel=id;picked.clear();drawTasks();}},`${KIND[T[id].kind]||"Görev"}: ${T[id].title} (${dn}/${sids.length})`);
+      const as=assigned(T[id]), dn=as.filter(x=>(T[id].done||{})[x]).length;
+      return h("button",{class:id===tsel?"on":"",onclick:()=>{tsel=id;drawTasks();drawSel();}},`${KIND[T[id].kind]||"Görev"}: ${T[id].title} (${dn}/${as.length})`);
     }));
     if(!tsel){ tbody.replaceChildren(h("p",{class:"empty"},"Henüz ödev veya görev yok. Yukarıdan ekleyin.")); return; }
-    const t=T[tsel], done=t.done||{}, nd=sids.filter(s=>done[s]).length;
+    const t=T[tsel], done=t.done||{}, as=assigned(t), nd=as.filter(x=>done[x]).length;
+    const mine=[...picked].filter(x=>as.includes(x));
     tbody.replaceChildren(h("div",{class:"card"},
       h("h3",{style:"margin-top:0"},t.title),
-      h("p",{class:"legend"},(KIND[t.kind]||"Görev")+(t.due?" · Son tarih: "+new Date(t.due).toLocaleDateString("tr-TR"):"")),
-      progress("Tamamlayan öğrenci",nd,Math.max(1,sids.length),"öğrenci"),
-      h("div",{class:"top",style:"margin:12px 0"},
-        h("button",{onclick:()=>{sids.forEach(s=>picked.add(s));drawTasks();}},"Tümünü seç"),
-        h("button",{onclick:()=>{sids.filter(s=>!done[s]).forEach(s=>picked.add(s));drawTasks();}},"Yapmayanları seç"),
-        h("button",{onclick:()=>{picked.clear();drawTasks();}},"Seçimi temizle")),
+      h("p",{class:"legend"},(KIND[t.kind]||"Görev")+(t.due?" · Son tarih: "+new Date(t.due).toLocaleDateString("tr-TR"):"")+" · "+(t.to?as.length+" öğrenciye ödevlendirildi":"Tüm sınıf")),
+      progress("Tamamlayan öğrenci",nd,Math.max(1,as.length),"öğrenci"),
+      h("p",{class:"legend"},"Listede ✓ tamamladı, • bekliyor, – bu ödev o öğrenciye verilmedi demektir."),
+      h("div",{class:"top",style:"margin:10px 0"},
+        h("button",{onclick:()=>{picked.clear();as.forEach(x=>picked.add(x));refresh();}},"Ödevli öğrencileri seç"),
+        h("button",{onclick:()=>{picked.clear();as.filter(x=>!done[x]).forEach(x=>picked.add(x));refresh();}},"Yapmayanları seç")),
       h("div",{class:"top",style:"margin-bottom:8px"},
-        h("button",{class:"pri",disabled:!picked.size,onclick:()=>{setDone(tsel,[...picked],true);picked.clear();}},`Seçilenleri tamamladı yap (${picked.size})`),
-        h("button",{disabled:!picked.size,onclick:()=>{setDone(tsel,[...picked],false);picked.clear();}},"Seçilenleri geri al")),
-      sids.length? sids.map(s=>h("div",{class:"row"},
-        h("input",{type:"checkbox",class:"chk",checked:picked.has(s),"aria-label":S[s].name+" seç",onchange:e=>{e.target.checked?picked.add(s):picked.delete(s);drawTasks();}}),
-        h("span",{class:"nm"},S[s].name),
-        h("span",{class:"badge"+(done[s]?" ok":"")},done[s]?"✓ Tamamladı":"Bekliyor"),
-        h("button",{class:done[s]?"":"pri",onclick:()=>setDone(tsel,[s],!done[s])},done[s]?"Geri al":"Tamamladı"))) : h("p",{class:"empty"},"Önce öğrenci ekleyin."),
-      h("div",{style:"margin-top:16px"},h("button",{class:"danger",onclick:()=>{ if(confirm("Bu görev silinsin mi?")) ref("tasks/"+tsel).remove(); }},"Görevi sil"))));
+        h("button",{class:"pri",disabled:!mine.length,onclick:()=>{setDone(tsel,mine,true);}},`Seçilenleri tamamladı yap (${mine.length})`),
+        h("button",{disabled:!mine.length,onclick:()=>{setDone(tsel,mine,false);}},"Seçilenleri geri al")),
+      h("div",{style:"margin-top:12px"},h("button",{class:"danger",onclick:()=>{ if(confirm("Bu görev silinsin mi?")) ref("tasks/"+tsel).remove(); }},"Görevi sil"))));
+  }
+  const selBox=h("div");
+  function drawSel(){
+    [...picked].forEach(x=>{if(!S[x]) picked.delete(x);});
+    const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
+    selBox.style.display=tab==="durum"?"none":"";
+    const info=x=>{
+      if(tab==="dua"&&sel&&D[sel]){
+        const d=D[sel];
+        if(d.kind==="parca"){ const ps=Object.values(d.parts||{}).filter(q=>q.sid?q.sid===x:q.who===S[x].name), dn=ps.filter(q=>q.s===2).length, w=ps.filter(q=>q.s===1).length; return (dn||w)? dn+"✓"+(w?" +"+w:"") : ""; }
+        return fmt(((S[x].n||{})[sel])||0);
+      }
+      if(tab==="gorev"&&tsel&&T[tsel]){ const t=T[tsel]; if(t.to&&!t.to[x]) return "–"; return (t.done||{})[x]?"✓":"•"; }
+      return "";
+    };
+    selBox.replaceChildren(h("div",{class:"card"},
+      h("div",{class:"cls-h"},h("h3",{style:"margin:0"},"Öğrenciler"),h("b",null,picked.size+" / "+sids.length+" seçili")),
+      h("p",{class:"legend"},"Her işlem için öğrencileri buradan işaretleyin: dua sayısı, parça, ödev ve görev tamamlama işaretlenenlere uygulanır."),
+      h("div",{class:"top",style:"margin:8px 0 12px"},
+        h("button",{onclick:()=>{sids.forEach(x=>picked.add(x));refresh();}},"Tümünü seç"),
+        h("button",{onclick:()=>{picked.clear();refresh();}},"Seçimi temizle"),
+        h("button",{class:"danger",disabled:!picked.size,onclick:removeStudents},"Seçilenleri sınıftan çıkar")),
+      sids.length? h("div",{class:"selgrid"},sids.map(x=>h("label",{class:"sel"+(picked.has(x)?" on":"")},
+        h("input",{type:"checkbox",class:"chk",checked:picked.has(x),"aria-label":S[x].name+" seç",onchange:e=>{e.target.checked?picked.add(x):picked.delete(x);refresh();}}),
+        h("span",null,S[x].name),h("small",null,info(x))))) : h("p",{class:"empty"},"Önce öğrenci ekleyin (sayfanın en altında).")));
+  }
+  function refresh(){ drawSel(); draw(); drawTasks(); }
+  function removeStudents(){
+    const ids=[...picked].filter(x=>S[x]); if(!ids.length) return;
+    if(!confirm(ids.length+" öğrenci sınıftan çıkarılsın mı? Sayıları sınıf toplamından da düşülür.")) return;
+    const up={}; ids.forEach(x=>{up[`classes/${cid}/students/${x}`]=null;}); picked.clear(); db.ref().update(up);
   }
   function drawTabs(){
     const t=[["durum","Sınıf durumu"],["dua","Dualar"],["gorev","Ödev ve görevler"]];
-    tabs.replaceChildren(...t.map(([k,l])=>h("button",{class:tab===k?"on":"",onclick:()=>{tab=k;drawTabs();}},l)));
+    tabs.replaceChildren(...t.map(([k,l])=>h("button",{class:tab===k?"on":"",onclick:()=>{tab=k;drawTabs();drawSel();}},l)));
     dashBox.style.display=tab==="durum"?"":"none"; duaBox.style.display=tab==="dua"?"":"none"; taskBox.style.display=tab==="gorev"?"":"none";
   }
 
-  listen(db.ref("classes/"+cid), s=>{ const v=s.val()||{}; D=v.duas||{}; S=v.students||{}; T=v.tasks||{}; draw(); drawTasks(); drawDash(); syncBoard(); });
+  listen(db.ref("classes/"+cid), s=>{ const v=s.val()||{}; D=v.duas||{}; S=v.students||{}; T=v.tasks||{}; draw(); drawTasks(); drawSel(); drawDash(); syncBoard(); });
   listen(db.ref("board"), q=>{ BD=q.val()||{}; drawDash(); });
   duaBox.append(chips,body,
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Dua ekle"),
@@ -592,13 +630,16 @@ function teacherView(){
   taskBox.append(
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Yeni ödev / ezber / görev"),
       h("label",null,"Başlık"),tt,h("label",null,"Tür"),tk,h("label",null,"Son tarih (isteğe bağlı)"),td,
-      h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addTask},"Görevi ekle"))),
+      h("p",{class:"legend",style:"margin-top:10px"},"Öğrencileri yukarıdaki listeden işaretleyip yalnızca onlara ödevlendirebilir ya da tüm sınıfa verebilirsiniz."),
+      h("div",{class:"top",style:"margin-top:6px"},
+        h("button",{class:"pri",onclick:()=>addTask(true)},"Seçili öğrencilere ödevlendir"),
+        h("button",{onclick:()=>addTask(false)},"Tüm sınıfa ödevlendir"))),
     tchips,tbody);
   drawTabs();
   return h("div",null,
     h("h2",null,profile.name+" sınıfı"),
     h("p",{class:"sub"},LEVELS[profile.level]+(profile.teacher?" · Sınıf öğretmeni: "+tc(profile.teacher):"")),
-    tabs,dashBox,duaBox,taskBox,
+    tabs,selBox,dashBox,duaBox,taskBox,
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğrenci ekle"),
       h("p",{class:"sub"},"Gizlilik için ad ve soyadın ilk harfi yeterlidir (ör. Ayşe K.)."),
       names,h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addStudents},"Öğrencileri ekle"))),
