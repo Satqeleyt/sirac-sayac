@@ -88,6 +88,42 @@ textarea{min-height:110px;resize:vertical}
 .cls-h b{font:600 1.25rem var(--head)}
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
+.hb{display:grid;grid-template-columns:minmax(80px,150px) 1fr auto;gap:10px;align-items:center;margin:7px 0}
+.hb .hl{font-weight:700;overflow-wrap:anywhere;font-size:.92rem}
+.hb b{font-family:var(--head);color:var(--blue);min-width:3ch;text-align:right}
+.donuts{display:flex;gap:28px;flex-wrap:wrap;justify-content:space-around}
+.donut{display:flex;flex-direction:column;align-items:center;font-weight:700;gap:4px}
+.cols{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;padding-bottom:4px}
+.col{flex:1;min-width:38px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.col b{font:600 .8rem var(--head);color:var(--blue)}
+.col .bw{height:150px;width:100%;display:flex;align-items:flex-end}
+.col i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--blue2),var(--blue));box-shadow:0 3px 0 #0b5a85;min-height:3px}
+.col span{font-size:.75rem;font-weight:700;text-align:center}
+#rep{position:fixed;inset:0;background:#dbe9ef;overflow:auto;z-index:50;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep-bar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:4px solid var(--sky);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px}
+.rep-bar b{flex:1;min-width:160px;font-family:var(--head)}
+.sheet{background:#fff;width:min(210mm,96%);margin:16px auto;padding:14mm 12mm;box-shadow:0 6px 22px rgba(11,58,91,.2);border-radius:6px}
+.sheet .sh{display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--sky);padding-bottom:10px;margin-bottom:12px}
+.sheet .sh img{height:46px}
+.sheet h2{font-size:1.4rem}
+.sheet h3{margin:16px 0 6px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 16px;margin-bottom:10px}
+.kv div{border-bottom:1px solid var(--line);padding:3px 0}.kv small{display:block;color:#3f6177}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.tbl th{background:var(--tint)}
+.tbl td.n{text-align:right;white-space:nowrap}
+.note{border:1px solid var(--line);border-radius:8px;height:64px;margin-top:4px}
+.sign{display:flex;justify-content:space-between;gap:20px;margin-top:26px}
+.sign div{flex:1;border-top:1px solid var(--ink);padding-top:4px;text-align:center;font-size:.85rem}
+@media print{
+ body.printing>*:not(#rep){display:none!important}
+ #rep{position:static;background:#fff;overflow:visible}
+ .rep-bar{display:none}
+ .sheet{box-shadow:none;margin:0;width:auto;padding:0;border-radius:0;page-break-after:always;break-after:page}
+ .sheet:last-child{page-break-after:auto;break-after:auto}
+ @page{margin:12mm}
+}
 </style>
 </head>
 <body>
@@ -129,7 +165,7 @@ const PRESETS = [
   {name:"Elhamdülillah",                kind:"sayac", target:1000}
 ];
 const LEVELS = {ilkokul:"İlkokul", ortaokul:"Ortaokul"};
-/* Öğretmen hesapları için varsayılanlar. FORCE_PW_CHANGE=false: öğretmen ilk girişte şifresini değiştirmek zorunda kalır. */
+/* Öğretmen hesapları için varsayılanlar. FORCE_PW_CHANGE=true: öğretmen ilk girişte şifresini değiştirmek zorunda kalır. */
 const DEFAULT_PW = "Sirac2026.", MAIL_DOMAIN = "sirackoleji.com", FORCE_PW_CHANGE = true;
 const trAscii = s => s.toLocaleLowerCase("tr").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/[^a-z ]/g,"").trim();
 const mailFor = name => { const w=trAscii(name).split(/\s+/).filter(Boolean); return w.length? (w.length>1? w[0]+"."+w[w.length-1] : w[0])+"@"+MAIL_DOMAIN : ""; };
@@ -169,6 +205,96 @@ if (configured){ firebase.initializeApp(firebaseConfig); auth=firebase.auth(); d
 let user=null, isAdmin=false, profile=null, profOff=null, ready=!configured, offs=[];
 function listen(ref, cb){ ref.on("value", cb); offs.push(()=>ref.off("value", cb)); }
 function clearListeners(){ offs.forEach(f=>f()); offs=[]; }
+
+/* ---------- Grafik ve rapor yardımcıları ---------- */
+const LOGO="https://sirackoleji.com/wp-content/uploads/2025/11/dark-logo.png";
+const tile=(v,l)=>h("div",{class:"tile"},h("b",null,v),h("span",null,l));
+const hbar=(label,val,max,txt)=>h("div",{class:"hb"},h("span",{class:"hl"},label),
+  h("div",{class:"track"},h("div",{class:"fill"+(val>=max&&max>0?" full":""),style:`width:${Math.min(100,Math.round(val/Math.max(1,max)*100))}%`})),h("b",null,txt));
+function donut(p,label){
+  const r=42,c=2*Math.PI*r,v=p==null?0:p, svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 100 100"); svg.setAttribute("width","120"); svg.setAttribute("role","img"); svg.setAttribute("aria-label",label+": "+(p==null?"veri yok":"%"+v));
+  svg.innerHTML=`<circle cx="50" cy="50" r="${r}" fill="none" stroke="#e6f5fb" stroke-width="12"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${v>=100?"#ffb703":"#1480b8"}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(c*v/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="22" font-family="Fredoka,sans-serif" fill="#0b3a5b">${p==null?"–":"%"+v}</text>`;
+  return h("div",{class:"donut"},svg,h("span",null,label));
+}
+function chartsCard(b,ids){
+  const cl=ids.slice().sort((x,y)=>natural(b[x].name,b[y].name)), max=Math.max(1,...cl.map(i=>b[i].total||0));
+  const ds=ids.flatMap(i=>Object.values(b[i].duas||{})), avg=ds.length?Math.round(ds.reduce((a,d)=>a+pct(d.done,d.target),0)/ds.length):null;
+  return h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Sınıfların toplam okuması"),
+    h("div",{class:"cols",role:"img","aria-label":"Sınıf bazında toplam okuma grafiği"},cl.map(i=>h("div",{class:"col"},
+      h("b",null,fmt(b[i].total)),h("div",{class:"bw"},h("i",{style:`height:${Math.max(2,Math.round((b[i].total||0)/max*100))}%`})),h("span",null,b[i].name)))),
+    h("div",{class:"donuts",style:"margin-top:16px"},donut(avg,"Okul geneli dua hedefi")));
+}
+/* Bir sınıfın ham verisinden (duas, students, tasks) tüm özetleri çıkarır. */
+function calc(cd){
+  const D=cd.duas||{}, S=cd.students||{}, T=cd.tasks||{};
+  const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
+  const tids=Object.keys(T).sort((a,b)=>(T[a].created||0)-(T[b].created||0));
+  const per={}, duaInfo={}, tstat={};
+  sids.forEach(s=>{per[s]={dua:{},read:0,done:0,pct:null};});
+  for(const did of Object.keys(D)){
+    const d=D[did]; let tot=0;
+    if(d.kind==="parca"){
+      for(const p of Object.values(d.parts||{})) if(p.s===2){ tot++;
+        const sid=(p.sid&&S[p.sid])?p.sid:sids.find(x=>S[x].name===p.who);
+        if(sid){per[sid].dua[did]=(per[sid].dua[did]||0)+1; per[sid].read++;} }
+    }else{
+      tot=d.shared||0;
+      for(const s of sids){ const n=((S[s].n||{})[did])||0; if(n){per[s].dua[did]=n; per[s].read+=n; tot+=n;} }
+    }
+    duaInfo[did]={name:d.name,kind:d.kind,target:d.target,done:tot,pct:pct(tot,d.target),order:d.order||0};
+  }
+  tids.forEach(t=>{const dn=sids.filter(s=>(T[t].done||{})[s]).length; tstat[t]={dn,total:sids.length,pct:pct(dn,Math.max(1,sids.length))};});
+  sids.forEach(s=>{per[s].done=tids.filter(t=>(T[t].done||{})[s]).length; per[s].pct=tids.length?Math.round(per[s].done/tids.length*100):null;});
+  const dl=Object.values(duaInfo);
+  return {D,S,T,sids,tids,per,duaInfo,tstat,
+    readTotal:dl.reduce((a,d)=>a+d.done,0),
+    duaPct:dl.length?Math.round(dl.reduce((a,d)=>a+d.pct,0)/dl.length):null,
+    taskPct:(tids.length&&sids.length)?Math.round(sids.reduce((a,s)=>a+per[s].done,0)/(tids.length*sids.length)*100):null};
+}
+const KINDS={odev:"Ödev",ezber:"Ezber",gorev:"Görev"};
+const level=p=>p==null?"Görev verilmedi":p>=90?"Çok iyi":p>=70?"İyi":p>=50?"Gelişiyor":"Desteklenmeli";
+const table=(head,rows)=>h("table",{class:"tbl"},h("thead",null,h("tr",null,head.map(x=>h("th",null,x)))),h("tbody",null,rows.map(r=>h("tr",null,r.map((c,i)=>h("td",{class:typeof c==="number"?"n":""},typeof c==="number"?fmt(c):c))))));
+const sheetHead=title=>h("div",{class:"sh"},h("img",{src:LOGO,alt:"Sirac Koleji"}),h("div",null,h("h2",null,title),h("div",{class:"legend"},"Sirac Koleji · Dua, ibadet ve görev takibi · "+new Date().toLocaleDateString("tr-TR"))));
+const kv=(k,v)=>h("div",null,h("small",null,k),h("b",null,v));
+const metaKv=m=>h("div",{class:"kv"},kv("Sınıf",m.name+" ("+LEVELS[m.level]+")"),kv("Sınıf öğretmeni",m.teacher?tc(m.teacher):"—"));
+
+function studentSheet(c,sid,m){
+  const s=c.S[sid], p=c.per[sid];
+  return h("section",{class:"sheet"},sheetHead("Öğrenci Gelişim Karnesi"),
+    h("div",{class:"kv"},kv("Öğrenci",s.name),kv("Sınıf",m.name+" ("+LEVELS[m.level]+")"),kv("Sınıf öğretmeni",m.teacher?tc(m.teacher):"—")),
+    h("div",{class:"tiles"},tile(fmt(p.read),"Toplam okuma"),tile(p.done+" / "+c.tids.length,"Tamamlanan görev"),tile(p.pct==null?"–":"%"+p.pct,"Görev tamamlama"),tile(level(p.pct),"Değerlendirme")),
+    h("h3",null,"Dua ve zikir katkısı"),
+    Object.keys(c.duaInfo).length? table(["Dua","Öğrencinin katkısı","Sınıf hedefi ilerlemesi"],Object.keys(c.duaInfo).sort((a,b)=>c.duaInfo[a].order-c.duaInfo[b].order).map(id=>{const d=c.duaInfo[id], n=p.dua[id]||0; return [d.name,fmt(n)+(d.kind==="parca"?" parça":""),"%"+d.pct+" ("+fmt(d.done)+" / "+fmt(d.target)+")"];})) : h("p",{class:"legend"},"Henüz dua tanımlanmadı."),
+    h("h3",null,"Ödev, ezber ve görevler"),
+    c.tids.length? table(["Görev","Tür","Son tarih","Durum"],c.tids.map(t=>{const x=c.T[t]; return [x.title,KINDS[x.kind]||"Görev",x.due?new Date(x.due).toLocaleDateString("tr-TR"):"–",(x.done||{})[sid]?"✓ Tamamladı":"Bekliyor"];})) : h("p",{class:"legend"},"Henüz görev verilmedi."),
+    h("h3",null,"Öğretmen görüşü"),h("div",{class:"note"}),
+    h("div",{class:"sign"},h("div",null,"Sınıf öğretmeni"),h("div",null,"Okul yönetimi"),h("div",null,"Veli")));
+}
+function classSheet(c,m){
+  return h("section",{class:"sheet"},sheetHead("Sınıf İlerleme Raporu"),metaKv(m),
+    h("div",{class:"tiles"},tile(c.sids.length,"Öğrenci"),tile(fmt(c.readTotal),"Toplam okuma"),tile(c.duaPct==null?"–":"%"+c.duaPct,"Dua hedefleri (ort.)"),tile(c.taskPct==null?"–":"%"+c.taskPct,"Görev tamamlama")),
+    h("h3",null,"Dua ilerlemesi"),
+    Object.keys(c.duaInfo).length? table(["Dua","Okunan","Hedef","İlerleme"],Object.values(c.duaInfo).sort((a,b)=>a.order-b.order).map(d=>[d.name+(d.kind==="parca"?" (parça)":""),d.done,d.target,"%"+d.pct])) : h("p",{class:"legend"},"Henüz dua tanımlanmadı."),
+    h("h3",null,"Ödev ve görevler"),
+    c.tids.length? table(["Görev","Tür","Tamamlayan","Oran"],c.tids.map(t=>[c.T[t].title,KINDS[c.T[t].kind]||"Görev",c.tstat[t].dn+" / "+c.tstat[t].total,"%"+c.tstat[t].pct])) : h("p",{class:"legend"},"Henüz görev verilmedi."),
+    h("h3",null,"Öğrenciler"),
+    c.sids.length? table(["Öğrenci","Toplam okuma","Tamamlanan görev","Oran","Değerlendirme"],c.sids.map(s=>[c.S[s].name,c.per[s].read,c.per[s].done+" / "+c.tids.length,c.per[s].pct==null?"–":"%"+c.per[s].pct,level(c.per[s].pct)])) : h("p",{class:"legend"},"Öğrenci yok."),
+    h("div",{class:"sign"},h("div",null,"Sınıf öğretmeni"),h("div",null,"Okul yönetimi")));
+}
+function showReport(title,nodes){
+  const old=$("#rep"); if(old) old.remove();
+  const close=()=>{rep.remove();document.body.classList.remove("printing");};
+  const rep=h("div",{id:"rep"},h("div",{class:"rep-bar"},h("b",null,title),h("button",{class:"pri",onclick:()=>window.print()},"Yazdır / PDF kaydet"),h("button",{onclick:close},"Kapat")),nodes);
+  document.body.append(rep); document.body.classList.add("printing");
+}
+async function loadCalc(cid){ return calc((await db.ref("classes/"+cid).once("value")).val()||{}); }
+async function reportClass(cid,m){ showReport(m.name+" sınıf raporu",[classSheet(await loadCalc(cid),m)]); }
+async function reportStudents(cid,m,only){
+  const c=await loadCalc(cid), ids=only? c.sids.filter(s=>only.includes(s)) : c.sids;
+  if(!ids.length) return alert("Bu sınıfta öğrenci yok.");
+  showReport(only? c.S[ids[0]].name+" karnesi" : m.name+" öğrenci karneleri",ids.map(s=>studentSheet(c,s,m)));
+}
 
 /* ---------- Gezinme ---------- */
 function renderNav(){
@@ -233,6 +359,7 @@ function boardView(){
     box.replaceChildren(
       h("div",{class:"hero"},h("small",null,"Sirac Koleji olarak birlikte"),h("div",{class:"num"},fmt(total)),h("small",null,"okumaya ulaştık")),
       Object.keys(byName).length? h("div",{class:"tiles"},Object.entries(byName).sort((a,b)=>b[1]-a[1]).map(([n,v])=>h("div",{class:"tile"},h("b",null,fmt(v)),h("span",null,n)))) : null,
+      ids.length? chartsCard(b,ids) : null,
       ids.length? groups : h("p",{class:"empty"},"Henüz sınıf eklenmedi.")
     );
   });
@@ -263,7 +390,7 @@ function pendingView(){
 
 /* ---------- Öğretmen paneli ---------- */
 function teacherView(){
-  const cid=profile.classId; let D={}, S={}, sel=null, who="", last="";
+  const cid=profile.classId; let D={}, S={}, sel=null, who="", last="", BD={}; const dpicked=new Set(); let bulkAmt=1;
   const chips=h("div",{class:"chips"}), body=h("div"), notice=h("div");
   const ref=p=>db.ref(`classes/${cid}/${p}`);
   const shared=id=>(D[id].shared||0);
@@ -282,14 +409,15 @@ function teacherView(){
   const tap=(id,k)=>{
     const cur=((D[id].parts||{})[k]);
     const r=ref(`duas/${id}/parts/${k}`);
-    if(!cur) r.set({s:1,who});
-    else if(cur.s===1) r.set({s:2,who:cur.who||""});
+    if(!cur) r.set({s:1,sid:who,who:S[who]?S[who].name:""});
+    else if(cur.s===1) r.set({s:2,sid:cur.sid||"",who:cur.who||""});
     else r.remove();
   };
 
   function rowFor(id,name,count,sid){
     const label=sid?name:"Sınıf adına";
     return h("div",{class:"row"},
+      sid? h("input",{type:"checkbox",class:"chk",checked:dpicked.has(sid),"aria-label":name+" seç",onchange:e=>{e.target.checked?dpicked.add(sid):dpicked.delete(sid);draw();}}) : null,
       h("span",{class:"nm"},name),
       h("span",{class:"ct","aria-live":"polite"},fmt(count)),
       h("button",{"aria-label":label+" için bir azalt",onclick:()=>add(id,sid,-1)},"−1"),
@@ -297,6 +425,16 @@ function teacherView(){
       h("button",{"aria-label":label+" için on ekle",onclick:()=>add(id,sid,10)},"+10"),
       h("button",{"aria-label":label+" için yüz ekle",onclick:()=>add(id,sid,100)},"+100"),
       sid? h("button",{class:"x","aria-label":name+" öğrencisini sil",onclick:()=>removeStudent(sid,name)},"×") : null);
+  }
+  function bulkBar(id,sids){
+    const amt=h("input",{type:"number",min:1,max:100000,value:bulkAmt,inputmode:"numeric","aria-label":"Eklenecek adet",style:"width:120px",oninput:e=>{bulkAmt=Math.max(1,Math.floor(+e.target.value)||1);}});
+    const go=sg=>{ [...dpicked].filter(x=>S[x]).forEach(x=>add(id,x,sg*bulkAmt)); };
+    return h("div",{class:"card",style:"margin:0 0 10px;border-top-color:var(--gold)"},
+      h("p",{class:"legend"},"Öğrencileri işaretleyin, adedi yazın ve seçilenlere topluca ekleyin. Tek tek de ekleyebilirsiniz."),
+      h("div",{class:"top"},h("button",{onclick:()=>{sids.forEach(x=>dpicked.add(x));draw();}},"Tümünü seç"),h("button",{onclick:()=>{dpicked.clear();draw();}},"Seçimi temizle")),
+      h("div",{class:"top",style:"margin-top:10px;align-items:center"},amt,
+        h("button",{class:"pri",disabled:!dpicked.size,onclick:()=>go(1)},`Seçilenlere ekle (${dpicked.size})`),
+        h("button",{disabled:!dpicked.size,onclick:()=>go(-1)},"Seçilenlerden düş")));
   }
   function duaPanel(id){
     const d=D[id], st=stat(id);
@@ -306,7 +444,7 @@ function teacherView(){
     if(d.kind==="parca"){
       const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
       const pick=h("select",{"aria-label":"Parçayı alan öğrenci",onchange:e=>{who=e.target.value;}},
-        h("option",{value:""},"Öğrenci seçilmedi"),sids.map(s=>h("option",{value:S[s].name,selected:S[s].name===who},S[s].name)));
+        h("option",{value:""},"Öğrenci seçilmedi"),sids.map(s=>h("option",{value:s,selected:s===who},S[s].name)));
       const n=Math.min(d.target,200), parts=d.parts||{};
       const waiting=Object.entries(parts).filter(([,p])=>p.s===1).sort((a,b)=>a[0]-b[0]);
       inner=[h("label",null,"Parçayı alan öğrenci"),pick,
@@ -317,7 +455,7 @@ function teacherView(){
         waiting.length? h("p",{class:"legend"},"Okunacaklar: "+waiting.map(([k,p])=>k+(p.who?" ("+p.who+")":"")).join(", ")) : null];
     }else{
       const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
-      inner=[rowFor(id,"Tüm sınıf (ortak okuma)",shared(id),null),
+      inner=[bulkBar(id,sids),rowFor(id,"Tüm sınıf (ortak okuma)",shared(id),null),
         ...sids.map(s=>rowFor(id,S[s].name,((S[s].n||{})[id])||0,s)),
         sids.length?null:h("p",{class:"empty"},"Öğrenci eklemeden de “Tüm sınıf” satırıyla sayı girebilirsiniz.")];
     }
@@ -373,7 +511,26 @@ function teacherView(){
   }
 
   /* ---- Ödev / ezber / görev ---- */
-  let tab="dua", tsel=null, T={}; const picked=new Set();
+  const dashBox=h("div"); let repSid="";
+  function drawDash(){
+    const c=calc({duas:D,students:S,tasks:T}), school=Object.values(BD).reduce((a,b)=>a+(b.total||0),0);
+    const duas=Object.values(c.duaInfo).sort((a,b)=>a.order-b.order), maxRead=Math.max(1,...c.sids.map(x=>c.per[x].read));
+    const m={name:profile.name,level:profile.level,teacher:profile.teacher||""};
+    const rs=h("select",{"aria-label":"Öğrenci",onchange:e=>{repSid=e.target.value;}},c.sids.map(x=>h("option",{value:x,selected:x===repSid},S[x].name)));
+    if(!repSid&&c.sids.length) repSid=c.sids[0];
+    dashBox.replaceChildren(
+      h("div",{class:"hero"},h("small",null,"Sınıfımızın toplam okuması"),h("div",{class:"num"},fmt(c.readTotal)),h("small",null,"Sirac Koleji olarak birlikte: "+fmt(school)+" okuma")),
+      h("div",{class:"tiles"},tile(c.sids.length,"Öğrenci"),tile(duas.length,"Dua"),tile(c.tids.length,"Ödev / görev"),tile(c.taskPct==null?"–":"%"+c.taskPct,"Görev tamamlama")),
+      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Genel durum"),h("div",{class:"donuts"},donut(c.duaPct,"Dua hedefleri (ort.)"),donut(c.taskPct,"Görev tamamlama"))),
+      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Dua ilerlemesi"),duas.length? duas.map(d=>hbar(d.name,d.done,d.target,"%"+d.pct)) : h("p",{class:"empty"},"Henüz dua eklenmedi.")),
+      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Ödev ve görev tamamlama"),c.tids.length? c.tids.map(t=>hbar(c.T[t].title,c.tstat[t].dn,c.tstat[t].total,c.tstat[t].dn+"/"+c.tstat[t].total)) : h("p",{class:"empty"},"Henüz görev verilmedi.")),
+      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğrenci katkısı ve görevleri"),c.sids.length? c.sids.map(x=>hbar(S[x].name,c.per[x].read,maxRead,fmt(c.per[x].read)+" · "+c.per[x].done+"/"+c.tids.length+" görev")) : h("p",{class:"empty"},"Henüz öğrenci eklenmedi.")),
+      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Rapor ve karneler"),
+        h("div",{class:"top"},h("button",{class:"pri",onclick:()=>reportClass(cid,m)},"Sınıf raporu"),h("button",{onclick:()=>reportStudents(cid,m)},"Tüm öğrenci karneleri")),
+        h("label",null,"Bireysel karne"),rs,
+        h("div",{style:"margin-top:10px"},h("button",{disabled:!c.sids.length,onclick:()=>repSid&&reportStudents(cid,m,[repSid])},"Seçili öğrencinin karnesi"))));
+  }
+  let tab="durum", tsel=null, T={}; const picked=new Set();
   const KIND={odev:"Ödev",ezber:"Ezber",gorev:"Görev"};
   const duaBox=h("div"), taskBox=h("div",{style:"display:none"}), tabs=h("div",{class:"tabs"});
   const tchips=h("div",{class:"chips"}), tbody=h("div");
@@ -421,13 +578,13 @@ function teacherView(){
       h("div",{style:"margin-top:16px"},h("button",{class:"danger",onclick:()=>{ if(confirm("Bu görev silinsin mi?")) ref("tasks/"+tsel).remove(); }},"Görevi sil"))));
   }
   function drawTabs(){
-    tabs.replaceChildren(
-      h("button",{class:tab==="dua"?"on":"",onclick:()=>{tab="dua";drawTabs();}},"Dualar"),
-      h("button",{class:tab==="gorev"?"on":"",onclick:()=>{tab="gorev";drawTabs();}},"Ödev ve görevler"));
-    duaBox.style.display=tab==="dua"?"":"none"; taskBox.style.display=tab==="gorev"?"":"none";
+    const t=[["durum","Sınıf durumu"],["dua","Dualar"],["gorev","Ödev ve görevler"]];
+    tabs.replaceChildren(...t.map(([k,l])=>h("button",{class:tab===k?"on":"",onclick:()=>{tab=k;drawTabs();}},l)));
+    dashBox.style.display=tab==="durum"?"":"none"; duaBox.style.display=tab==="dua"?"":"none"; taskBox.style.display=tab==="gorev"?"":"none";
   }
 
-  listen(db.ref("classes/"+cid), s=>{ const v=s.val()||{}; D=v.duas||{}; S=v.students||{}; T=v.tasks||{}; draw(); drawTasks(); syncBoard(); });
+  listen(db.ref("classes/"+cid), s=>{ const v=s.val()||{}; D=v.duas||{}; S=v.students||{}; T=v.tasks||{}; draw(); drawTasks(); drawDash(); syncBoard(); });
+  listen(db.ref("board"), q=>{ BD=q.val()||{}; drawDash(); });
   duaBox.append(chips,body,
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Dua ekle"),
       h("label",null,"Dua"),ps,custom,h("label",null,"Hedef"),tg,
@@ -441,7 +598,7 @@ function teacherView(){
   return h("div",null,
     h("h2",null,profile.name+" sınıfı"),
     h("p",{class:"sub"},LEVELS[profile.level]+(profile.teacher?" · Sınıf öğretmeni: "+tc(profile.teacher):"")),
-    tabs,duaBox,taskBox,
+    tabs,dashBox,duaBox,taskBox,
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğrenci ekle"),
       h("p",{class:"sub"},"Gizlilik için ad ve soyadın ilk harfi yeterlidir (ör. Ayşe K.)."),
       names,h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addStudents},"Öğrencileri ekle"))),
@@ -492,7 +649,8 @@ async function parseXlsx(file){
   return out;
 }
 function adminView(){
-  let P={},T={},B={};
+  let P={},T={},B={},CL={};
+  const ovw=h("div"), rc=h("select",{"aria-label":"Sınıf"}), rsel=h("select",{"aria-label":"Öğrenci"});
   const pend=h("div"), cls=h("div"), log=h("div"), prev=h("div");
   const out=(t,bad)=>log.append(h("div",{class:"msg"+(bad?" err":"")},t));
   const pw=h("input",{type:"text",value:DEFAULT_PW,"aria-label":"Başlangıç şifresi",autocomplete:"off"});
@@ -552,7 +710,45 @@ function adminView(){
     rows=[]; prev.replaceChildren(); file.value=""; go.disabled=false;
   }
 
+  const metaOf=id=>{const u=Object.keys(T).find(x=>T[x].classId===id); return {name:B[id].name,level:B[id].level,teacher:u?(T[u].teacher||""):""};};
+  async function fillStudents(){
+    rsel.replaceChildren(); if(!rc.value) return;
+    const st=(await db.ref("classes/"+rc.value+"/students").once("value")).val()||{};
+    Object.keys(st).sort((a,b)=>natural(st[a].name,st[b].name)).forEach(id=>rsel.append(h("option",{value:id},st[id].name)));
+  }
+  rc.addEventListener("change",fillStudents);
+  async function schoolReport(){
+    const ids=Object.keys(B).sort((a,b)=>natural(B[a].name,B[b].name)), rows=[];
+    let tot=0, stu=0;
+    ids.forEach(id=>{const c=calc(CL[id]||{}), m=metaOf(id); tot+=c.readTotal; stu+=c.sids.length;
+      rows.push([m.name,m.teacher?tc(m.teacher):"–",c.sids.length,c.readTotal,c.duaPct==null?"–":"%"+c.duaPct,c.taskPct==null?"–":"%"+c.taskPct]);});
+    showReport("Okul ilerleme raporu",[h("section",{class:"sheet"},sheetHead("Okul İlerleme Raporu"),
+      h("div",{class:"tiles"},tile(ids.length,"Sınıf"),tile(stu,"Öğrenci"),tile(fmt(tot),"Toplam okuma")),
+      h("h3",null,"Sınıflar"),table(["Sınıf","Sınıf öğretmeni","Öğrenci","Toplam okuma","Dua hedefi (ort.)","Görev tamamlama"],rows),
+      h("div",{class:"sign"},h("div",null,"Okul yönetimi")))]);
+  }
+  function drawOvw(){
+    const ids=Object.keys(B).sort((a,b)=>natural(B[a].name,B[b].name));
+    const cur=rc.value; rc.replaceChildren(...ids.map(id=>h("option",{value:id},B[id].name+" · "+LEVELS[B[id].level])));
+    if(B[cur]) rc.value=cur; if(rc.value!==cur) fillStudents();
+    ovw.replaceChildren(
+      ids.length? chartsCard(B,ids) : null,
+      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Sınıfların ilerleme durumu"),
+        ids.length? ids.map(id=>{const c=calc(CL[id]||{}), m=metaOf(id);
+          return h("div",{style:"margin-bottom:14px"},h("b",null,m.name+" · "+(m.teacher?tc(m.teacher):"öğretmen yok")+" · "+c.sids.length+" öğrenci · "+fmt(c.readTotal)+" okuma"),
+            hbar("Dua hedefleri",c.duaPct||0,100,c.duaPct==null?"–":"%"+c.duaPct),hbar("Görev tamamlama",c.taskPct||0,100,c.taskPct==null?"–":"%"+c.taskPct));
+        }) : h("p",{class:"empty"},"Henüz sınıf yok.")),
+      h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Rapor ve karneler"),
+        h("div",{class:"top"},h("button",{class:"pri",disabled:!ids.length,onclick:schoolReport},"Okul geneli rapor")),
+        h("label",null,"Sınıf"),rc,
+        h("div",{class:"top",style:"margin-top:10px"},
+          h("button",{disabled:!rc.value,onclick:()=>reportClass(rc.value,metaOf(rc.value))},"Sınıf raporu"),
+          h("button",{disabled:!rc.value,onclick:()=>reportStudents(rc.value,metaOf(rc.value))},"Sınıfın tüm karneleri")),
+        h("label",null,"Bireysel karne"),rsel,
+        h("div",{style:"margin-top:10px"},h("button",{disabled:!rsel.value,onclick:()=>reportStudents(rc.value,metaOf(rc.value),[rsel.value])},"Seçili öğrencinin karnesi"))));
+  }
   function draw(){
+    drawOvw();
     const pids=Object.keys(P);
     pend.replaceChildren(...(pids.length? pids.map(uid=>{
       const nm=h("input",{placeholder:"Sınıf adı, ör. 3-A",maxlength:12,"aria-label":"Sınıf adı"});
@@ -578,7 +774,8 @@ function adminView(){
   listen(db.ref("pending"),s=>{P=s.val()||{};draw();});
   listen(db.ref("teachers"),s=>{T=s.val()||{};draw();});
   listen(db.ref("board"),s=>{B=s.val()||{};draw();});
-  return h("div",null,h("h2",null,"Yönetim"),
+  listen(db.ref("classes"),s=>{CL=s.val()||{};draw();});
+  return h("div",null,h("h2",null,"Yönetim"),ovw,
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Başlangıç şifresi"),
       h("p",{class:"sub"},"Yeni öğretmen hesaplarına verilir."+(FORCE_PW_CHANGE?" Öğretmen ilk girişte kendi şifresini belirlemek zorundadır.":"")),pw),
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğretmen tanımla"),
