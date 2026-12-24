@@ -5,7 +5,7 @@
 <title>Sirac İbadet Sayacı</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#68c3de">
-<meta name="description" content="Sirac Koleji sınıfları için ortak dua ve ibadet sayacı">
+<meta name="description" content="Sirac Koleji sınıfları için dua, ibadet ve görev takibi">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sirac Sayaç">
@@ -16,63 +16,78 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#12324a;--sky:#68c3de;--tint:#eaf6fa;--bg:#f6fbfd;--line:#d3e8ef;--gold:#f0b429;--bad:#b3261e;
+:root{--ink:#0b3a5b;--blue:#1480b8;--blue2:#2aa7e0;--sky:#68c3de;--tint:#e6f5fb;--bg:#eef8fc;--line:#c9e4ee;--gold:#ffb703;--gold-d:#c98a00;--ok:#1e9e5a;--bad:#c0322b;
 --head:"Fredoka","Trebuchet MS",sans-serif;--body:"Nunito Sans",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);
+body{margin:0;color:var(--ink);font:400 16px/1.5 var(--body);min-height:100vh;
+background:radial-gradient(900px 380px at 100% -80px,#bfe8f5 0,transparent 70%),radial-gradient(700px 300px at -10% 20%,#d9f2e8 0,transparent 70%),var(--bg);
 padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
-header{background:#fff;border-bottom:3px solid var(--sky);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
-header img{height:38px;width:auto}
-header h1{font:600 1.15rem var(--head);margin:0;flex:1;min-width:140px}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-button{font:600 .95rem var(--body);border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px}
-button:hover{background:var(--tint)}
+header{background:linear-gradient(180deg,#fff,#f1fafd);border-bottom:4px solid var(--sky);box-shadow:0 4px 14px rgba(11,58,91,.10);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header img{height:40px;width:auto}
+header h1{font:600 1.2rem var(--head);margin:0;flex:1;min-width:140px;color:var(--blue)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{font:700 .95rem var(--body);color:var(--ink);background:linear-gradient(180deg,#fff,#e3f3fa);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;min-height:46px;cursor:pointer;
+box-shadow:0 4px 0 var(--ink);transform:translateY(0);transition:transform .08s,box-shadow .08s,filter .15s}
+button:hover{filter:brightness(1.05)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:0 4px 0 var(--ink);transform:none;filter:none}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.pri{background:var(--ink);color:#fff}
-button.pri:hover{background:#0b2133}
-button.on{background:var(--sky)}
-button.danger{border-color:var(--bad);color:var(--bad)}
-main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
-h2{font:600 1.5rem var(--head);margin:0 0 4px}
-h3{font:600 1.15rem var(--head);margin:24px 0 8px}
-p.sub{margin:0 0 16px;color:#46657a}
-.hero{background:var(--ink);color:#fff;border-radius:18px;padding:22px 20px;margin-bottom:18px}
-.hero small{display:block;opacity:.8}
-.hero .num{font:600 clamp(2.8rem,12vw,4.6rem)/1.05 var(--head);color:var(--sky)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}
-.tile{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
-.tile b{display:block;font:600 1.4rem var(--head)}
-.tile span{font-size:.85rem;color:#46657a}
-.track{background:var(--tint);border-radius:8px;height:14px;overflow:hidden}
-.fill{background:var(--sky);height:100%;border-radius:8px;min-width:3px}
-.fill.full{background:var(--gold)}
-.prog{margin:8px 0}
-.prog .t{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;margin-bottom:3px}
-.prog .t b{font-family:var(--head)}
-.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+button.pri{color:#fff;background:linear-gradient(180deg,var(--blue2),var(--blue));border-color:#0b5a85;box-shadow:0 4px 0 #0b5a85}
+button.pri:active{box-shadow:0 1px 0 #0b5a85}
+button.on{background:linear-gradient(180deg,#ffd45c,var(--gold));border-color:var(--gold-d);box-shadow:0 4px 0 var(--gold-d)}
+button.on:active{box-shadow:0 1px 0 var(--gold-d)}
+button.danger{color:var(--bad);border-color:var(--bad);box-shadow:0 4px 0 var(--bad);background:linear-gradient(180deg,#fff,#fdeceb)}
+button.danger:active{box-shadow:0 1px 0 var(--bad)}
+main{max-width:900px;margin:0 auto;padding:22px 16px 56px}
+h2{font:600 1.7rem var(--head);margin:0 0 4px;color:var(--ink)}
+h3{font:600 1.2rem var(--head);margin:26px 0 8px;color:var(--blue)}
+p.sub{margin:0 0 16px;color:#3f6177}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b3a5b 0,#1480b8 70%,#2aa7e0 100%);color:#fff;border-radius:22px;padding:24px 22px;margin-bottom:18px;box-shadow:0 8px 0 #082a43,0 14px 24px rgba(11,58,91,.25)}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.10)}
+.hero small{display:block;opacity:.9}
+.hero .num{font:600 clamp(3rem,13vw,5rem)/1.05 var(--head);color:#ffd45c;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px}
+.tile{background:#fff;border:2px solid var(--line);border-bottom:5px solid var(--sky);border-radius:14px;padding:10px 12px}
+.tile b{display:block;font:600 1.45rem var(--head);color:var(--blue)}
+.tile span{font-size:.85rem;color:#3f6177}
+.track{background:var(--tint);border:1px solid var(--line);border-radius:10px;height:16px;overflow:hidden}
+.fill{height:100%;border-radius:10px;min-width:4px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px),linear-gradient(180deg,var(--blue2),var(--blue))}
+.fill.full{background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 8px,transparent 8px 16px),linear-gradient(180deg,#ffd45c,var(--gold))}
+.prog{margin:10px 0}
+.prog .t{display:flex;justify-content:space-between;gap:8px;font-size:.95rem;margin-bottom:3px;font-weight:700}
+.prog .t b{font-family:var(--head);color:var(--blue)}
+.card{background:#fff;border:2px solid var(--line);border-top:6px solid var(--sky);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 6px 0 rgba(11,58,91,.07),0 10px 22px rgba(11,58,91,.08)}
 label{display:block;font-weight:700;margin:10px 0 4px}
-input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:46px;box-shadow:inset 0 2px 0 rgba(11,58,91,.06)}
 textarea{min-height:110px;resize:vertical}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
-.row .nm{flex:1 1 140px;min-width:0;overflow-wrap:anywhere;font-weight:700}
-.row .ct{font:600 1.35rem var(--head);min-width:4ch;text-align:center}
-.row button{min-width:46px;padding:8px 10px}
-.row .x{border:none;color:#7b93a3;font-size:1.2rem}
-.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:12px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+.tabs{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.tabs button{flex:1 1 150px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:none}
+.row .nm{flex:1 1 150px;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.row .ct{font:600 1.4rem var(--head);min-width:4ch;text-align:center;color:var(--blue)}
+.row button{min-width:46px;padding:6px 10px;min-height:42px}
+.row .x{border:none;box-shadow:none;background:none;color:#7b93a3;font-size:1.3rem}
+.row .x:active{transform:none}
+.chk{width:28px;height:28px;min-height:0;padding:0;accent-color:var(--blue);box-shadow:none;flex:none}
+.badge{font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:999px;background:#eef2f4;color:#5b7384}
+.badge.ok{background:#d9f5e6;color:#0f6b3b}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:12px 0}
 .parts button{padding:6px 0;min-width:0}
-.parts button.p1{background:var(--gold);border-color:var(--ink)}
-.parts button.p2{background:var(--sky);border-color:var(--ink)}
-.legend{font-size:.88rem;color:#46657a}
-.msg{padding:10px 12px;border-radius:10px;background:var(--tint);margin:10px 0}
-.msg.err{background:#fde8e6;color:var(--bad)}
-.empty{color:#46657a;padding:12px 0}
+.parts button.p1{background:linear-gradient(180deg,#ffd45c,var(--gold));border-color:var(--gold-d);box-shadow:0 4px 0 var(--gold-d)}
+.parts button.p2{color:#fff;background:linear-gradient(180deg,var(--blue2),var(--blue));border-color:#0b5a85;box-shadow:0 4px 0 #0b5a85}
+.legend{font-size:.9rem;color:#3f6177;margin:4px 0}
+.msg{padding:10px 12px;border-radius:12px;background:var(--tint);border-left:5px solid var(--blue);margin:10px 0}
+.msg.err{background:#fde8e6;border-left-color:var(--bad);color:var(--bad)}
+.empty{color:#3f6177;padding:12px 0}
 .top{display:flex;gap:10px;flex-wrap:wrap}
 .top .tile{flex:1;min-width:140px}
 .cls-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.cls-h b{font:600 1.2rem var(--head)}
+.cls-h b{font:600 1.25rem var(--head)}
 @media (prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
 </style>
 </head>
 <body>
@@ -86,6 +101,7 @@ textarea{min-height:110px;resize:vertical}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyA0KI4SbeXO2EGUU9MsaKd-hngoLWstT9k",
@@ -113,6 +129,13 @@ const PRESETS = [
   {name:"Elhamdülillah",                kind:"sayac", target:1000}
 ];
 const LEVELS = {ilkokul:"İlkokul", ortaokul:"Ortaokul"};
+/* Öğretmen hesapları için varsayılanlar. FORCE_PW_CHANGE=false: öğretmen ilk girişte şifresini değiştirmek zorunda kalır. */
+const DEFAULT_PW = "Sirac2026.", MAIL_DOMAIN = "sirackoleji.com", FORCE_PW_CHANGE = true;
+const trAscii = s => s.toLocaleLowerCase("tr").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ş/g,"s").replace(/ü/g,"u").replace(/[^a-z ]/g,"").trim();
+const mailFor = name => { const w=trAscii(name).split(/\s+/).filter(Boolean); return w.length? (w.length>1? w[0]+"."+w[w.length-1] : w[0])+"@"+MAIL_DOMAIN : ""; };
+const tc = s => s.toLocaleLowerCase("tr").replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toLocaleUpperCase("tr"));
+const shortName = st => tc(st.first)+(st.last? " "+st.last.trim().charAt(0).toLocaleUpperCase("tr")+".":"");
+const fullName = st => tc((st.first+" "+st.last).trim());
 
 const $ = s => document.querySelector(s);
 const app = $("#app");
@@ -163,7 +186,7 @@ function route(){
   if(r==="panel" || r==="giris"){
     if(!user) return app.replaceChildren(loginView());
     if(isAdmin) return app.replaceChildren(adminView());
-    if(profile) return app.replaceChildren(teacherView());
+    if(profile){ if(FORCE_PW_CHANGE && profile.mustChange===true) return app.replaceChildren(pwChangeView()); return app.replaceChildren(teacherView()); }
     return app.replaceChildren(pendingView());
   }
   app.replaceChildren(boardView());
@@ -349,40 +372,205 @@ function teacherView(){
       .catch(()=>notice.replaceChildren(h("div",{class:"msg err"},"Eklenemedi. İnternet bağlantısını kontrol edin.")));
   }
 
-  listen(db.ref("classes/"+cid), s=>{ const v=s.val()||{}; D=v.duas||{}; S=v.students||{}; draw(); syncBoard(); });
-  return h("div",null,
-    h("h2",null,profile.name+" sınıfı"),
-    h("p",{class:"sub"},LEVELS[profile.level]+" · Duayı seçin, okunan sayıyı veya parçayı girin."),
-    chips,body,
+  /* ---- Ödev / ezber / görev ---- */
+  let tab="dua", tsel=null, T={}; const picked=new Set();
+  const KIND={odev:"Ödev",ezber:"Ezber",gorev:"Görev"};
+  const duaBox=h("div"), taskBox=h("div",{style:"display:none"}), tabs=h("div",{class:"tabs"});
+  const tchips=h("div",{class:"chips"}), tbody=h("div");
+  const tt=h("input",{placeholder:"Örn. Yasin-i Şerif ezberi",maxlength:80,"aria-label":"Görev başlığı"});
+  const tk=h("select",{"aria-label":"Tür"},Object.entries(KIND).map(([k,v])=>h("option",{value:k},v)));
+  const td=h("input",{type:"date","aria-label":"Son tarih"});
+  function addTask(){
+    const title=tt.value.trim();
+    if(!title) return notice.replaceChildren(h("div",{class:"msg err"},"Görev başlığını yazın."));
+    ref("tasks").push({title,kind:tk.value,due:td.value||"",created:Date.now()})
+      .then(()=>{tt.value="";td.value="";notice.replaceChildren(h("div",{class:"msg"},"Görev eklendi."));})
+      .catch(()=>notice.replaceChildren(h("div",{class:"msg err"},"Eklenemedi. İnternet bağlantısını kontrol edin.")));
+  }
+  function setDone(tid,sids,val){
+    const up={}; sids.forEach(s=>{up[`classes/${cid}/tasks/${tid}/done/${s}`]=val?Date.now():null;});
+    db.ref().update(up);
+  }
+  function drawTasks(){
+    const tids=Object.keys(T).sort((a,b)=>(T[b].created||0)-(T[a].created||0));
+    if(!tids.includes(tsel)) tsel=tids[0]||null;
+    const sids=Object.keys(S).sort((a,b)=>natural(S[a].name,S[b].name));
+    [...picked].forEach(s=>{if(!S[s]) picked.delete(s);});
+    tchips.replaceChildren(...tids.map(id=>{
+      const dn=Object.keys(T[id].done||{}).filter(s=>S[s]).length;
+      return h("button",{class:id===tsel?"on":"",onclick:()=>{tsel=id;picked.clear();drawTasks();}},`${KIND[T[id].kind]||"Görev"}: ${T[id].title} (${dn}/${sids.length})`);
+    }));
+    if(!tsel){ tbody.replaceChildren(h("p",{class:"empty"},"Henüz ödev veya görev yok. Yukarıdan ekleyin.")); return; }
+    const t=T[tsel], done=t.done||{}, nd=sids.filter(s=>done[s]).length;
+    tbody.replaceChildren(h("div",{class:"card"},
+      h("h3",{style:"margin-top:0"},t.title),
+      h("p",{class:"legend"},(KIND[t.kind]||"Görev")+(t.due?" · Son tarih: "+new Date(t.due).toLocaleDateString("tr-TR"):"")),
+      progress("Tamamlayan öğrenci",nd,Math.max(1,sids.length),"öğrenci"),
+      h("div",{class:"top",style:"margin:12px 0"},
+        h("button",{onclick:()=>{sids.forEach(s=>picked.add(s));drawTasks();}},"Tümünü seç"),
+        h("button",{onclick:()=>{sids.filter(s=>!done[s]).forEach(s=>picked.add(s));drawTasks();}},"Yapmayanları seç"),
+        h("button",{onclick:()=>{picked.clear();drawTasks();}},"Seçimi temizle")),
+      h("div",{class:"top",style:"margin-bottom:8px"},
+        h("button",{class:"pri",disabled:!picked.size,onclick:()=>{setDone(tsel,[...picked],true);picked.clear();}},`Seçilenleri tamamladı yap (${picked.size})`),
+        h("button",{disabled:!picked.size,onclick:()=>{setDone(tsel,[...picked],false);picked.clear();}},"Seçilenleri geri al")),
+      sids.length? sids.map(s=>h("div",{class:"row"},
+        h("input",{type:"checkbox",class:"chk",checked:picked.has(s),"aria-label":S[s].name+" seç",onchange:e=>{e.target.checked?picked.add(s):picked.delete(s);drawTasks();}}),
+        h("span",{class:"nm"},S[s].name),
+        h("span",{class:"badge"+(done[s]?" ok":"")},done[s]?"✓ Tamamladı":"Bekliyor"),
+        h("button",{class:done[s]?"":"pri",onclick:()=>setDone(tsel,[s],!done[s])},done[s]?"Geri al":"Tamamladı"))) : h("p",{class:"empty"},"Önce öğrenci ekleyin."),
+      h("div",{style:"margin-top:16px"},h("button",{class:"danger",onclick:()=>{ if(confirm("Bu görev silinsin mi?")) ref("tasks/"+tsel).remove(); }},"Görevi sil"))));
+  }
+  function drawTabs(){
+    tabs.replaceChildren(
+      h("button",{class:tab==="dua"?"on":"",onclick:()=>{tab="dua";drawTabs();}},"Dualar"),
+      h("button",{class:tab==="gorev"?"on":"",onclick:()=>{tab="gorev";drawTabs();}},"Ödev ve görevler"));
+    duaBox.style.display=tab==="dua"?"":"none"; taskBox.style.display=tab==="gorev"?"":"none";
+  }
+
+  listen(db.ref("classes/"+cid), s=>{ const v=s.val()||{}; D=v.duas||{}; S=v.students||{}; T=v.tasks||{}; draw(); drawTasks(); syncBoard(); });
+  duaBox.append(chips,body,
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Dua ekle"),
       h("label",null,"Dua"),ps,custom,h("label",null,"Hedef"),tg,
-      h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addDua},"Duayı ekle"))),
+      h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addDua},"Duayı ekle"))));
+  taskBox.append(
+    h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Yeni ödev / ezber / görev"),
+      h("label",null,"Başlık"),tt,h("label",null,"Tür"),tk,h("label",null,"Son tarih (isteğe bağlı)"),td,
+      h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addTask},"Görevi ekle"))),
+    tchips,tbody);
+  drawTabs();
+  return h("div",null,
+    h("h2",null,profile.name+" sınıfı"),
+    h("p",{class:"sub"},LEVELS[profile.level]+(profile.teacher?" · Sınıf öğretmeni: "+tc(profile.teacher):"")),
+    tabs,duaBox,taskBox,
     h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğrenci ekle"),
       h("p",{class:"sub"},"Gizlilik için ad ve soyadın ilk harfi yeterlidir (ör. Ayşe K.)."),
       names,h("div",{style:"margin-top:10px"},h("button",{class:"pri",onclick:addStudents},"Öğrencileri ekle"))),
     notice);
 }
 
+function pwChangeView(){
+  const a=h("input",{type:"password",autocomplete:"new-password",required:true}), b=h("input",{type:"password",autocomplete:"new-password",required:true}), msg=h("div");
+  const bad=t=>msg.replaceChildren(h("div",{class:"msg err"},t));
+  return h("form",{class:"card",onsubmit:async e=>{e.preventDefault();
+      if(a.value.length<8) return bad("Şifre en az 8 karakter olmalı.");
+      if(a.value===DEFAULT_PW) return bad("Başlangıç şifresini yeniden kullanamazsınız.");
+      if(a.value!==b.value) return bad("İki şifre aynı değil.");
+      try{ await user.updatePassword(a.value); await db.ref("teachers/"+user.uid+"/mustChange").set(false); }
+      catch(x){ bad(x.code==="auth/requires-recent-login"?"Güvenlik için çıkış yapıp yeniden girin, sonra tekrar deneyin.":"Şifre değiştirilemedi. Tekrar deneyin."); }
+    }},
+    h("h2",null,"Yeni şifre belirleyin"),
+    h("p",{class:"sub"},"İlk girişte kendi şifrenizi belirlemeniz gerekir. Bunu yalnızca bir kez yapacaksınız."),
+    h("label",null,"Yeni şifre (en az 8 karakter)"),a,h("label",null,"Yeni şifre (tekrar)"),b,msg,
+    h("div",{style:"margin-top:14px"},h("button",{class:"pri",type:"submit"},"Şifreyi kaydet")));
+}
+
 /* ---------- Yönetim paneli ---------- */
+const secAuth = () => (firebase.apps.find(a=>a.name==="sec")||firebase.initializeApp(firebaseConfig,"sec")).auth();
+async function makeAccount(email,pw){
+  const sa=secAuth(); let uid;
+  try{ uid=(await sa.createUserWithEmailAndPassword(email,pw)).user.uid; }
+  catch(e){ if(e.code==="auth/email-already-in-use") uid=(await sa.signInWithEmailAndPassword(email,pw)).user.uid; else throw e; }
+  await sa.signOut(); return uid;
+}
+const errText = e => e.custom? e.message : ({
+  "auth/weak-password":"Şifre en az 6 karakter olmalı.","auth/invalid-email":"E-posta adresi geçersiz.",
+  "auth/invalid-credential":"Bu e-posta zaten kayıtlı ve şifresi farklı. Önce Firebase'de silin ya da şifre e-postası gönderin.",
+  "auth/wrong-password":"Bu e-posta zaten kayıtlı ve şifresi farklı.","PERMISSION_DENIED":"Yetki hatası: veritabanı kuralları yayında mı?"
+}[e.code]||"İşlem yapılamadı: "+(e.code||e.message||""));
+async function parseXlsx(file){
+  const wb=XLSX.read(await file.arrayBuffer(),{type:"array"}), out=[];
+  for(const n of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:""});
+    let tname=""; const students=[];
+    for(const r of rows.slice(0,15)) for(const c of r){ const m=typeof c==="string" && c.match(/retmeni:\s*(.+)/i); if(m && !tname) tname=m[1].trim(); }
+    for(const r of rows){
+      if(/^\d+$/.test(String(r[0]).trim()) && typeof r[2]==="string" && r[2].trim()) students.push({first:r[2].trim(),last:String(r[3]||"").trim()});
+    }
+    const m=n.trim().match(/^(\d+)\s*([A-Za-z])/); if(!m||!tname) continue;
+    out.push({cname:m[1]+"-"+m[2].toUpperCase(), level:(+m[1]<=4?"ilkokul":"ortaokul"), tname, email:mailFor(tname), students});
+  }
+  return out;
+}
 function adminView(){
-  const pend=h("div"), cls=h("div"); let P={},T={},B={};
+  let P={},T={},B={};
+  const pend=h("div"), cls=h("div"), log=h("div"), prev=h("div");
+  const out=(t,bad)=>log.append(h("div",{class:"msg"+(bad?" err":"")},t));
+  const pw=h("input",{type:"text",value:DEFAULT_PW,"aria-label":"Başlangıç şifresi",autocomplete:"off"});
+
+  async function createTeacher(o){
+    if(Object.values(B).some(b=>b.name===o.cname && b.level===o.level)) throw Object.assign(new Error(o.cname+" sınıfı zaten var."),{custom:1});
+    const uid=await makeAccount(o.email,o.pw);
+    if(T[uid]) throw Object.assign(new Error("Bu öğretmen zaten bir sınıfa bağlı."),{custom:1});
+    const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), up={};
+    up["teachers/"+uid]={classId:cid,name:o.cname,level:o.level,email:o.email,teacher:o.tname,mustChange:FORCE_PW_CHANGE};
+    up["board/"+cid]={name:o.cname,level:o.level,total:0}; up["pending/"+uid]=null;
+    (o.students||[]).forEach(n=>{up[`classes/${cid}/students/${db.ref().push().key}`]={name:n};});
+    await db.ref().update(up);
+  }
+
+  /* tek öğretmen tanımlama */
+  let touched=false;
+  const tn=h("input",{placeholder:"Ad Soyad (ör. Emine Karakaş)",maxlength:60,"aria-label":"Öğretmen adı soyadı"});
+  const em=h("input",{type:"email",placeholder:"isim.soyad@"+MAIL_DOMAIN,"aria-label":"E-posta"});
+  const cn=h("input",{placeholder:"Sınıf, ör. 5-A",maxlength:12,"aria-label":"Sınıf adı"});
+  const lv=h("select",{"aria-label":"Kademe"},Object.entries(LEVELS).map(([k,v])=>h("option",{value:k},v)));
+  tn.addEventListener("input",()=>{ if(!touched) em.value=mailFor(tn.value); });
+  em.addEventListener("input",()=>{touched=true;});
+  async function addOne(){
+    const o={tname:tn.value.trim(),cname:cn.value.trim(),level:lv.value,email:em.value.trim().toLowerCase(),pw:pw.value};
+    if(!o.tname||!o.cname||!o.email||!o.pw) return out("Ad soyad, sınıf, e-posta ve şifre gerekli.",1);
+    try{ await createTeacher(o); out(`✓ ${o.cname} sınıfı ve ${o.email} hesabı oluşturuldu.`); tn.value=em.value=cn.value=""; touched=false; }
+    catch(e){ out("✗ "+errText(e),1); }
+  }
+
+  /* Excel'den toplu aktarım */
+  let rows=[];
+  const file=h("input",{type:"file",accept:".xlsx,.xls","aria-label":"Excel dosyası"});
+  const short=h("input",{type:"checkbox",class:"chk",checked:true,"aria-label":"Soyadları kısalt"});
+  const go=h("button",{class:"pri",onclick:runImport},"Hesapları ve sınıfları oluştur");
+  file.addEventListener("change",async()=>{
+    if(!file.files[0]) return;
+    try{ rows=await parseXlsx(file.files[0]); }catch(e){ rows=[]; out("✗ Dosya okunamadı.",1); }
+    drawPrev();
+  });
+  function drawPrev(){
+    prev.replaceChildren(...(rows.length? [
+      h("p",{class:"legend"},rows.length+" sınıf bulundu. E-posta adreslerini gerekirse düzeltin:"),
+      ...rows.map(r=>h("div",{class:"row"},h("span",{class:"nm"},`${r.cname} · ${tc(r.tname)} · ${r.students.length} öğrenci`),
+        h("input",{type:"email",value:r.email,style:"flex:1 1 260px","aria-label":r.cname+" öğretmen e-postası",oninput:e=>{r.email=e.target.value.trim().toLowerCase();}}))),
+      h("div",{class:"row"},short,h("span",{class:"nm"},"Öğrenci soyadlarını kısalt (Ayşe K.) – gizlilik için önerilir")),
+      go] : [h("p",{class:"empty"},"Dosyada sınıf bulunamadı.")]));
+  }
+  async function runImport(){
+    go.disabled=true;
+    for(const r of rows){
+      try{
+        await createTeacher({tname:r.tname,cname:r.cname,level:r.level,email:r.email,pw:pw.value,students:r.students.map(st=>short.checked?shortName(st):fullName(st))});
+        out(`✓ ${r.cname}: ${r.email} (${r.students.length} öğrenci)`);
+      }catch(e){ out(`✗ ${r.cname}: ${errText(e)}`,1); }
+    }
+    rows=[]; prev.replaceChildren(); file.value=""; go.disabled=false;
+  }
+
   function draw(){
     const pids=Object.keys(P);
     pend.replaceChildren(...(pids.length? pids.map(uid=>{
       const nm=h("input",{placeholder:"Sınıf adı, ör. 3-A",maxlength:12,"aria-label":"Sınıf adı"});
-      const lv=h("select",{"aria-label":"Kademe"},h("option",{value:"ilkokul"},"İlkokul"),h("option",{value:"ortaokul"},"Ortaokul"));
-      return h("div",{class:"card"},h("b",null,P[uid].email||uid),h("label",null,"Sınıf"),nm,h("label",null,"Kademe"),lv,
+      const l2=h("select",{"aria-label":"Kademe"},Object.entries(LEVELS).map(([k,v])=>h("option",{value:k},v)));
+      return h("div",{class:"card"},h("b",null,P[uid].email||uid),h("label",null,"Sınıf"),nm,h("label",null,"Kademe"),l2,
         h("div",{style:"margin-top:12px"},h("button",{class:"pri",onclick:()=>{
           const name=nm.value.trim(); if(!name) return nm.focus();
           const cid="c"+Date.now().toString(36);
-          db.ref().update({["teachers/"+uid]:{classId:cid,name,level:lv.value,email:P[uid].email||""},["board/"+cid]:{name,level:lv.value,total:0},["pending/"+uid]:null});
-        }},"Onayla ve sınıfı oluştur"),h("button",{class:"danger",style:"margin-left:8px",onclick:()=>db.ref("pending/"+uid).remove()},"Reddet")));
+          db.ref().update({["teachers/"+uid]:{classId:cid,name,level:l2.value,email:P[uid].email||""},["board/"+cid]:{name,level:l2.value,total:0},["pending/"+uid]:null});
+        }},"Onayla ve sınıfı oluştur"),h("button",{class:"danger",style:"margin-left:10px",onclick:()=>db.ref("pending/"+uid).remove()},"Reddet")));
     }) : [h("p",{class:"empty"},"Onay bekleyen öğretmen yok.")]));
     const cids=Object.keys(B).sort((a,b)=>natural(B[a].name,B[b].name));
     cls.replaceChildren(...(cids.length? cids.map(cid=>{
-      const uid=Object.keys(T).find(u=>T[u].classId===cid);
-      return h("div",{class:"row"},h("span",{class:"nm"},B[cid].name+" · "+LEVELS[B[cid].level]+(uid?" · "+(T[uid].email||""):"")),
+      const uid=Object.keys(T).find(u=>T[u].classId===cid), t=uid&&T[uid];
+      return h("div",{class:"row"},
+        h("span",{class:"nm"},B[cid].name+" · "+LEVELS[B[cid].level]+(t?" · "+(t.teacher?tc(t.teacher):"")+" · "+(t.email||""):"")),
         h("b",null,fmt(B[cid].total)),
+        t&&t.email? h("button",{onclick:()=>auth.sendPasswordResetEmail(t.email).then(()=>out("Şifre yenileme e-postası gönderildi: "+t.email)).catch(()=>out("E-posta gönderilemedi.",1))},"Şifre e-postası"):null,
         h("button",{class:"danger",onclick:()=>{ if(!confirm(B[cid].name+" sınıfı ve tüm öğrenci kayıtları silinsin mi? Bu işlem geri alınamaz.")) return;
           db.ref().update({["classes/"+cid]:null,["board/"+cid]:null,...(uid?{["teachers/"+uid]:null}:{})}); }},"Sil"));
     }) : [h("p",{class:"empty"},"Henüz sınıf yok.")]));
@@ -390,7 +578,17 @@ function adminView(){
   listen(db.ref("pending"),s=>{P=s.val()||{};draw();});
   listen(db.ref("teachers"),s=>{T=s.val()||{};draw();});
   listen(db.ref("board"),s=>{B=s.val()||{};draw();});
-  return h("div",null,h("h2",null,"Yönetim"),h("p",{class:"sub"},"Yeni öğretmenler ilk girişte burada görünür."),
+  return h("div",null,h("h2",null,"Yönetim"),
+    h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Başlangıç şifresi"),
+      h("p",{class:"sub"},"Yeni öğretmen hesaplarına verilir."+(FORCE_PW_CHANGE?" Öğretmen ilk girişte kendi şifresini belirlemek zorundadır.":"")),pw),
+    h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Öğretmen tanımla"),
+      h("p",{class:"sub"},"Hesap ve sınıf birlikte oluşturulur. E-posta ad ve soyaddan otomatik yazılır."),
+      h("label",null,"Ad Soyad"),tn,h("label",null,"E-posta"),em,h("label",null,"Sınıf"),cn,h("label",null,"Kademe"),lv,
+      h("div",{style:"margin-top:12px"},h("button",{class:"pri",onclick:addOne},"Hesabı oluştur ve sınıfa bağla"))),
+    h("div",{class:"card"},h("h3",{style:"margin-top:0"},"Excel'den toplu aktar"),
+      h("p",{class:"sub"},"Sınıf listesi dosyasını seçin: her sayfadaki sınıf öğretmeni, öğretmen hesabı ve öğrenci listesi olarak aktarılır. Dosya tarayıcınızda okunur, hiçbir yere yüklenmez."),
+      file,prev),
+    log,
     h("h3",null,"Onay bekleyenler"),pend,h("h3",null,"Sınıflar"),h("div",{class:"card"},cls));
 }
 </script>
