@@ -178,6 +178,9 @@ const tc = s => s.toLocaleLowerCase("tr").replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toL
 const shortName = st => tc(st.first)+(st.last? " "+st.last.trim().charAt(0).toLocaleUpperCase("tr")+".":"");
 const fullName = st => tc((st.first+" "+st.last).trim());
 
+/* replaceChildren dizileri açar ve boş (null/false) öğeleri atlar; aksi halde ekrana "null" ve "[object HTMLElement]" yazılır. */
+{ const _rc=Element.prototype.replaceChildren;
+  Element.prototype.replaceChildren=function(...k){ return _rc.apply(this,k.flat(Infinity).filter(x=>x!=null&&x!==false)); }; }
 const $ = s => document.querySelector(s);
 const app = $("#app");
 function h(tag, props, ...kids){
